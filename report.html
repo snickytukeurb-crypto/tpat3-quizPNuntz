@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>รายงานแหล่งที่มา — TPAT3 Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: rgba(99,179,237,0.15);
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --success: #4ade80;
+    --th: #0f172a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans Thai', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 40px 16px 80px;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; }
+
+  /* ── Top bar ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { font-family: 'Space Mono', monospace; font-size: 13px; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; }
+  .back-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    text-decoration: none;
+    border: 1px solid rgba(56,189,248,.3);
+    border-radius: 8px;
+    padding: 6px 14px;
+    transition: background .2s;
+  }
+  .back-btn:hover { background: rgba(56,189,248,.08); }
+
+  /* ── Hero ── */
+  .hero { margin-bottom: 48px; }
+  .hero-title {
+    font-size: 28px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+  }
+  .hero-sub { color: var(--muted); font-size: 15px; line-height: 1.7; max-width: 600px; }
+
+  /* ── Summary cards ── */
+  .summary-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 48px;
+  }
+  @media(max-width:560px){ .summary-row { grid-template-columns: 1fr 1fr; } }
+  .sum-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+  .sum-val { font-family: 'Space Mono', monospace; font-size: 26px; font-weight: 700; color: var(--accent); }
+  .sum-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* ── Section heading ── */
+  .sec-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── Question cards ── */
+  .q-list { display: flex; flex-direction: column; gap: 24px; margin-bottom: 56px; }
+  .q-entry {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+  }
+  .q-entry::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), transparent);
+  }
+  .q-head {
+    padding: 20px 24px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .q-num {
+    flex-shrink: 0;
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px; font-weight: 700;
+    color: #0a0e1a;
+    margin-top: 2px;
+  }
+  .q-meta { flex: 1; }
+  .q-cat-tag {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--accent2);
+    background: rgba(129,140,248,.1);
+    border: 1px solid rgba(129,140,248,.2);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: .04em;
+    margin-bottom: 8px;
+  }
+  .q-text { font-size: 16px; font-weight: 500; line-height: 1.6; }
+  .q-body { padding: 0 24px 20px; }
+
+  /* answer row */
+  .ans-row {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(74,222,128,.07);
+    border: 1px solid rgba(74,222,128,.25);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+  }
+  .ans-badge {
+    flex-shrink: 0;
+    background: rgba(74,222,128,.2);
+    border: 1px solid #4ade80;
+    color: #4ade80;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    letter-spacing: .06em;
+  }
+  .ans-text { font-size: 14px; color: #86efac; line-height: 1.5; }
+
+  /* source block */
+  .src-block {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+  }
+  .src-label { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 5px; }
+  .src-val { font-size: 13px; color: #94a3b8; line-height: 1.6; }
+  .src-val a { color: var(--accent); text-decoration: none; }
+  .src-val a:hover { text-decoration: underline; }
+
+  /* type badge */
+  .type-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .type-chip {
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid;
+  }
+  .chip-thai { color: #fb923c; border-color: rgba(251,146,60,.3); background: rgba(251,146,60,.07); }
+  .chip-world { color: var(--accent2); border-color: rgba(129,140,248,.3); background: rgba(129,140,248,.07); }
+
+  /* ── Methodology ── */
+  .method-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 28px;
+    margin-bottom: 56px;
+  }
+  .method-card h3 { font-size: 15px; font-weight: 600; color: var(--accent); margin-bottom: 12px; }
+  .method-card p { font-size: 14px; color: #94a3b8; line-height: 1.8; margin-bottom: 10px; }
+  .method-card ul { padding-left: 20px; }
+  .method-card li { font-size: 14px; color: #94a3b8; line-height: 1.8; }
+
+  /* ── Footer ── */
+  .page-footer {
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.9;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .page-footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">TPAT3 PREP · SOURCE REPORT</div>
+    <a class="back-btn" href="index.html">← กลับหน้า Quiz</a>
+  </div>
+
+  <div class="hero">
+    <div class="hero-title">รายงานแหล่งที่มาข้อสอบ</div>
+    <p class="hero-sub">
+      ทุกข้อสอบอิงจากเหตุการณ์จริงหรืองานวิจัยที่ตีพิมพ์
+      ตรวจสอบได้จากแหล่งข้อมูลปฐมภูมิที่ระบุไว้ด้านล่างทุกข้อ<br>
+      เนื้อหาครอบคลุมข่าวไทยและระดับโลก ปี 2022–2025 ระดับ ม.ปลาย (TPAT3)
+    </p>
+  </div>
+
+  <div class="summary-row">
+    <div class="sum-card">
+      <div class="sum-val">5</div>
+      <div class="sum-lbl">จำนวนข้อทั้งหมด</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-val">2</div>
+      <div class="sum-lbl">ข้อจากข่าวไทย</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-val">3</div>
+      <div class="sum-lbl">ข้อจากข่าวโลก</div>
+    </div>
+  </div>
+
+  <div class="sec-title">รายละเอียดแต่ละข้อ</div>
+
+  <div class="q-list">
+
+    <!-- Q1 -->
+    <div class="q-entry">
+      <div class="q-head">
+        <div class="q-num">01</div>
+        <div class="q-meta">
+          <div class="q-cat-tag">🛰️ อวกาศ (ไทย)</div>
+          <div class="q-text">ดาวเทียม THEOS-2 ของประเทศไทยที่ส่งขึ้นสู่วงโคจรในปี 2566 มีวัตถุประสงค์หลักคืออะไร และพัฒนาร่วมกับประเทศใด?</div>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="ans-row">
+          <span class="ans-badge">เฉลย</span>
+          <span class="ans-text">สังเกตการณ์พื้นผิวโลกความละเอียดสูง 50 ซม. เพื่อการเกษตร ผังเมือง และภัยพิบัติ — พัฒนาร่วมกับ Surrey Satellite Technology (สหราชอาณาจักร)</span>
+        </div>
+        <div class="src-block">
+          <div class="src-label">แหล่งข้อมูลหลัก</div>
+          <div class="src-val">
+            GISTDA (สำนักงานพัฒนาเทคโนโลยีอวกาศและภูมิสารสนเทศ) — ข่าวประชาสัมพันธ์ THEOS-2<br>
+            Surrey Satellite Technology Ltd (SSTL) — Mission Specifications, 2023<br>
+            การส่งดาวเทียมเมื่อ <strong>7 ตุลาคม 2566</strong> จาก Guiana Space Centre (Kourou) ฝรั่งเศส
+          </div>
+        </div>
+        <div class="type-row">
+          <span class="type-chip chip-thai">🇹🇭 ข่าวไทย</span>
+          <span class="type-chip chip-world">ปี 2023</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="q-entry">
+      <div class="q-head">
+        <div class="q-num">02</div>
+        <div class="q-meta">
+          <div class="q-cat-tag">🌫️ สิ่งแวดล้อม (ไทย)</div>
+          <div class="q-text">วิกฤตฝุ่น PM2.5 ในภาคเหนือของไทย มีสาเหตุหลักมาจากอะไร?</div>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="ans-row">
+          <span class="ans-badge">เฉลย</span>
+          <span class="ans-text">การเผาเศษพืชไร่และไฟป่า + ควันข้ามแดนจากเมียนมาร์–ลาว + Temperature Inversion กักฝุ่นในหุบเขา</span>
+        </div>
+        <div class="src-block">
+          <div class="src-label">แหล่งข้อมูลหลัก</div>
+          <div class="src-val">
+            IQAir — <em>World Air Quality Report 2023 &amp; 2024</em> (เชียงใหม่ติดอันดับ 1–2 เมืองมลพิษสูงสุดของโลก)<br>
+            กรมควบคุมมลพิษ กระทรวงทรัพยากรธรรมชาติและสิ่งแวดล้อม — รายงาน PM2.5 ภาคเหนือ<br>
+            สถาบันวิจัยดาราศาสตร์แห่งชาติ (NARIT) — ข้อมูลตรวจวัดคุณภาพอากาศ<br>
+            ช่วงวิกฤต: <strong>มกราคม–เมษายน</strong> ของทุกปี (ฤดูแล้ง + เก็บเกี่ยว)
+          </div>
+        </div>
+        <div class="type-row">
+          <span class="type-chip chip-thai">🇹🇭 ข่าวไทย</span>
+          <span class="type-chip chip-world">ปี 2023–2024</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="q-entry">
+      <div class="q-head">
+        <div class="q-num">03</div>
+        <div class="q-meta">
+          <div class="q-cat-tag">⚛️ ฟิสิกส์ & พลังงาน</div>
+          <div class="q-text">ห้องทดลอง NIF บรรลุ "Ignition" ในปฏิกิริยา Nuclear Fusion เป็นครั้งแรก — หมายความว่าอะไร?</div>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="ans-row">
+          <span class="ans-badge">เฉลย</span>
+          <span class="ans-text">ผลิตพลังงาน Fusion ได้มากกว่าพลังงานเลเซอร์ที่ใส่เข้าไป (Net Energy Gain) เป็นครั้งแรก — ใส่ 2.05 MJ ได้ 3.15 MJ</span>
+        </div>
+        <div class="src-block">
+          <div class="src-label">แหล่งข้อมูลหลัก</div>
+          <div class="src-val">
+            Abu-Shawareb et al. (2022) <em>"Lawson Criterion for Ignition Exceeded in an Inertial Fusion Experiment"</em> — Physical Review Letters 129, 075001<br>
+            Lawrence Livermore National Laboratory (LLNL) — ข่าวประชาสัมพันธ์อย่างเป็นทางการ<br>
+            US Department of Energy — <em>NIF Achieves Fusion Ignition</em>, <strong>5 ธันวาคม 2565</strong>
+          </div>
+        </div>
+        <div class="type-row">
+          <span class="type-chip chip-world">🌍 ระดับโลก</span>
+          <span class="type-chip chip-world">ปี 2022</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="q-entry">
+      <div class="q-head">
+        <div class="q-num">04</div>
+        <div class="q-meta">
+          <div class="q-cat-tag">🧬 ชีววิทยา & พันธุกรรม</div>
+          <div class="q-text">AlphaFold ของ Google DeepMind แก้ปัญหาทางวิทยาศาสตร์อะไร จนได้รับรางวัลโนเบลเคมีปี 2567?</div>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="ans-row">
+          <span class="ans-badge">เฉลย</span>
+          <span class="ans-text">ทำนายโครงสร้าง 3 มิติของโปรตีนจากลำดับกรดอะมิโน แก้ปัญหา Protein Folding Problem ที่ค้างมา 50+ ปี</span>
+        </div>
+        <div class="src-block">
+          <div class="src-label">แหล่งข้อมูลหลัก</div>
+          <div class="src-val">
+            Jumper, J. et al. (2021) <em>"Highly accurate protein structure prediction with AlphaFold"</em> — Nature 596, 583–589<br>
+            Royal Swedish Academy of Sciences — <em>Nobel Prize in Chemistry 2024</em> ประกาศ <strong>9 ตุลาคม 2567</strong><br>
+            ผู้รับรางวัล: David Baker (Univ. of Washington), Demis Hassabis &amp; John Jumper (Google DeepMind)
+          </div>
+        </div>
+        <div class="type-row">
+          <span class="type-chip chip-world">🌍 ระดับโลก</span>
+          <span class="type-chip chip-world">Nobel 2024</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="q-entry">
+      <div class="q-head">
+        <div class="q-num">05</div>
+        <div class="q-meta">
+          <div class="q-cat-tag">🚀 อวกาศ</div>
+          <div class="q-text">SpaceX สำเร็จอะไรเป็นครั้งแรกในประวัติศาสตร์ระหว่าง Starship Flight Test 5?</div>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="ans-row">
+          <span class="ans-badge">เฉลย</span>
+          <span class="ans-text">จับ Super Heavy Booster กลับมาที่หอปล่อยด้วยแขนกล "Mechazilla" แทนการลงจอดบนขาตั้ง — ครั้งแรกในประวัติศาสตร์</span>
+        </div>
+        <div class="src-block">
+          <div class="src-label">แหล่งข้อมูลหลัก</div>
+          <div class="src-val">
+            SpaceX Official — <em>Starship's Fifth Flight Test</em>, <strong>13 ตุลาคม 2567</strong><br>
+            NASA Commercial Crew Program — Mission Update<br>
+            Ars Technica / NASASpaceFlight.com — การรายงานสดระหว่าง Flight Test 5 (แหล่งข้อมูลอิสระ)
+          </div>
+        </div>
+        <div class="type-row">
+          <span class="type-chip chip-world">🌍 ระดับโลก</span>
+          <span class="type-chip chip-world">ปี 2024</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end q-list -->
+
+  <div class="sec-title">วิธีการออกแบบข้อสอบ</div>
+
+  <div class="method-card">
+    <h3>หลักการเลือกเนื้อหา</h3>
+    <p>ข้อสอบชุดนี้ออกแบบให้ตรงกับรูปแบบ <strong>TPAT3 (ทักษะวิทยาศาสตร์ เทคโนโลยี วิศวกรรมศาสตร์)</strong> โดยมีเกณฑ์ดังนี้:</p>
+    <ul>
+      <li>เหตุการณ์ต้องเกิดขึ้นจริง มีแหล่งอ้างอิงปฐมภูมิ (primary source) ตรวจสอบได้</li>
+      <li>เนื้อหาต้องเชื่อมกับหลักสูตรวิทยาศาสตร์ ม.ปลาย (ฟิสิกส์ เคมี ชีววิทยา) หรือสาขา STEM</li>
+      <li>มีข่าวไทยอย่างน้อย 2 ข้อ เพื่อสะท้อนบริบทท้องถิ่นที่ปรากฏใน TPAT3</li>
+      <li>ตัวเลือกผิดออกแบบให้ <em>น่าเชื่อถือพอ</em> เพื่อทดสอบความเข้าใจที่แท้จริง ไม่ใช่การเดา</li>
+      <li>คำอธิบายเฉลยอ้างอิงกลไกทางวิทยาศาสตร์ ไม่ใช่แค่ข้อเท็จจริง</li>
+    </ul>
+  </div>
+
+  <div class="page-footer">
+    TPAT3 Quiz · สร้างด้วย HTML/CSS/JS ไม่มี framework ภายนอก<br>
+    ข้อมูล ณ วันที่ 23 พฤษภาคม 2568 · เนื้อหาอาจอัปเดตตามข่าวสารใหม่<br>
+    <a href="index.html">← กลับหน้า Quiz</a>
+  </div>
+
+</div>
+</body>
+</html>

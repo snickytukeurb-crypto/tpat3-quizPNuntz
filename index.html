@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TPAT3 วิทยาศาสตร์ & เทคโนโลยี Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: rgba(99,179,237,0.15);
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --success: #4ade80;
+    --danger: #f87171;
+    --warn: #fb923c;
+    --correct-bg: rgba(74,222,128,0.08);
+    --wrong-bg: rgba(248,113,113,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans Thai', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 760px;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .brand {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .badge-tpat {
+    background: linear-gradient(135deg, #38bdf820, #818cf820);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── Progress ── */
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ── Question Card ── */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .q-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), transparent);
+  }
+  .q-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--accent2);
+    background: rgba(129,140,248,0.1);
+    border: 1px solid rgba(129,140,248,0.2);
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+  .q-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .q-source {
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── Options ── */
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .opt-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: left;
+    width: 100%;
+    color: var(--text);
+    font-family: 'Noto Sans Thai', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: rgba(99,179,237,0.4);
+    background: var(--surface2);
+    transform: translateX(3px);
+  }
+  .opt-btn:disabled { cursor: default; transform: none; }
+  .opt-label {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    transition: all 0.18s ease;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+  .opt-btn.correct {
+    background: var(--correct-bg);
+    border-color: rgba(74,222,128,0.4);
+  }
+  .opt-btn.correct .opt-label {
+    background: rgba(74,222,128,0.2);
+    border-color: var(--success);
+    color: var(--success);
+  }
+  .opt-btn.wrong {
+    background: var(--wrong-bg);
+    border-color: rgba(248,113,113,0.3);
+  }
+  .opt-btn.wrong .opt-label {
+    background: rgba(248,113,113,0.15);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  /* ── Explanation ── */
+  .explanation {
+    display: none;
+    background: var(--surface2);
+    border: 1px solid rgba(99,179,237,0.2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 18px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #94a3b8;
+    margin-bottom: 20px;
+  }
+  .explanation.show { display: block; animation: slideIn 0.3s ease; }
+  .explanation strong { color: var(--accent); font-weight: 500; }
+
+  /* ── Action Row ── */
+  .action-row {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+  .btn-next {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0a0e1a;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 28px;
+    font-family: 'Noto Sans Thai', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    display: none;
+  }
+  .btn-next:hover { opacity: 0.9; transform: scale(1.02); }
+  .btn-next.show { display: inline-block; }
+
+  /* ── Score Card ── */
+  .score-screen { display: none; text-align: center; }
+  .score-screen.show { display: block; animation: fadeUp 0.5s ease; }
+  .score-ring {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+  .score-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .score-ring-val {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .score-big {
+    font-family: 'Space Mono', monospace;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .score-denom { font-size: 12px; color: var(--muted); }
+  .score-title { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .score-sub { color: var(--muted); font-size: 15px; margin-bottom: 28px; }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 10px;
+  }
+  .stat-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .stat-val.green { color: var(--success); }
+  .stat-val.red { color: var(--danger); }
+  .stat-val.blue { color: var(--accent); }
+  .stat-lbl { font-size: 12px; color: var(--muted); }
+  .btn-restart {
+    background: var(--surface2);
+    border: 1px solid rgba(99,179,237,0.3);
+    color: var(--accent);
+    border-radius: 10px;
+    padding: 12px 32px;
+    font-family: 'Noto Sans Thai', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-restart:hover { background: rgba(56,189,248,0.1); }
+
+  /* ── Animations ── */
+  @keyframes slideIn { from { opacity:0; transform: translateY(-6px); } to { opacity:1; transform: translateY(0); } }
+  @keyframes fadeUp  { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: translateY(0); } }
+
+  /* ── Intro ── */
+  .intro-screen { text-align: center; padding: 20px 0; }
+  .intro-screen.hide { display: none; }
+  .intro-icon { font-size: 56px; margin-bottom: 16px; display: block; }
+  .intro-title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .intro-desc {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 500px;
+    margin: 0 auto 28px;
+  }
+  .intro-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .intro-tag {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .btn-start {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0a0e1a;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 48px;
+    font-family: 'Noto Sans Thai', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .btn-start:hover { opacity: 0.9; transform: scale(1.03); }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    line-height: 1.8;
+  }
+  .footer a { color: var(--accent); text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Intro -->
+  <div class="intro-screen" id="intro">
+    <span class="intro-icon">🔬</span>
+    <div class="intro-title">TPAT3 วิทยาศาสตร์ & เทคโนโลยี</div>
+    <p class="intro-desc">
+      ทดสอบความรู้ข่าวสารวิทยาศาสตร์และเทคโนโลยีร่วมสมัย ในระดับ ม.ปลาย
+      เพื่อเตรียมความพร้อมสำหรับ TPAT3<br>
+      <span style="font-size:13px;">5 ข้อ · อิงข่าวจริงไทยและระดับโลก 2022–2025</span>
+    </p>
+    <div class="intro-tags">
+      <span class="intro-tag">🛰️ THEOS-2 (ไทย)</span>
+      <span class="intro-tag">🌫️ PM2.5 (ไทย)</span>
+      <span class="intro-tag">⚛️ Nuclear Fusion</span>
+      <span class="intro-tag">🧬 AlphaFold & Nobel</span>
+      <span class="intro-tag">🚀 SpaceX Starship</span>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">เริ่มทำแบบทดสอบ →</button>
+  </div>
+
+  <!-- Quiz -->
+  <div id="quiz" style="display:none;">
+    <div class="header">
+      <div class="brand">TPAT3 PREP</div>
+      <div class="badge-tpat" id="categoryBadge">—</div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="qNum">ข้อ 1 / 15</span>
+        <span id="scoreLive">คะแนน: 0</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="pFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-category" id="qCat">—</div>
+      <div class="q-number" id="qNumLabel">ข้อที่ 01</div>
+      <div class="q-text" id="qText">—</div>
+      <div class="q-source" id="qSource"></div>
+    </div>
+
+    <div class="options-grid" id="optionsGrid"></div>
+    <div class="explanation" id="explanation"></div>
+    <div class="action-row">
+      <button class="btn-next" id="btnNext" onclick="nextQuestion()">ข้อถัดไป →</button>
+    </div>
+  </div>
+
+  <!-- Score -->
+  <div class="score-screen" id="scoreScreen">
+    <div class="header">
+      <div class="brand">TPAT3 PREP</div>
+      <div class="badge-tpat">ผลคะแนน</div>
+    </div>
+    <div class="score-ring">
+      <svg viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#1a2235" stroke-width="10"/>
+        <circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="10"
+          stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"
+          style="transition: stroke-dashoffset 1s ease"/>
+        <defs>
+          <linearGradient id="rg" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#818cf8"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="score-ring-val">
+        <div class="score-big" id="finalScore">0</div>
+        <div class="score-denom" id="finalDenom">/15</div>
+      </div>
+    </div>
+    <div class="score-title" id="scoreTitle">—</div>
+    <div class="score-sub" id="scoreSub">—</div>
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-val green" id="sCor">0</div>
+        <div class="stat-lbl">ตอบถูก</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val red" id="sWrong">0</div>
+        <div class="stat-lbl">ตอบผิด</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val blue" id="sPct">0%</div>
+        <div class="stat-lbl">ความแม่นยำ</div>
+      </div>
+    </div>
+    <button class="btn-restart" onclick="restartQuiz()">🔄 ทำใหม่อีกครั้ง</button>
+  </div>
+
+  <div class="footer" id="footerNote">
+    สร้างเพื่อเตรียมสอบ TPAT3 · อิงข่าวจริง 2022–2025<br>
+    แหล่งข้อมูล: GISTDA · IQAir / กรมควบคุมมลพิษ · LLNL/NIF · Nobel Prize 2024 · SpaceX<br>
+    <a href="report.html" target="_blank">📄 ดูรายงานแหล่งที่มาฉบับเต็ม</a>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  /* ── 🇹🇭 ข่าวไทย ── */
+  {
+    cat: "🛰️ อวกาศ (ไทย)",
+    src: "GISTDA – THEOS-2 ส่งขึ้นวงโคจร 7 ต.ค. 2566 จาก Kourou, French Guiana",
+    text: "ดาวเทียม THEOS-2 ของประเทศไทยที่ส่งขึ้นสู่วงโคจรในปี 2566 มีวัตถุประสงค์หลักคืออะไร และพัฒนาร่วมกับประเทศใด?",
+    opts: [
+      "ส่งสัญญาณโทรทัศน์ผ่านดาวเทียมทั่วประเทศ — พัฒนาร่วมกับญี่ปุ่น",
+      "สังเกตการณ์พื้นผิวโลกความละเอียดสูง 50 ซม. เพื่อการเกษตร ผังเมือง และภัยพิบัติ — พัฒนาร่วมกับ Surrey Satellite Technology (สหราชอาณาจักร)",
+      "สำรวจชั้นบรรยากาศเพื่อพยากรณ์ฝนล่วงหน้า 30 วัน — พัฒนาร่วมกับสหรัฐอเมริกา",
+      "เป็นดาวเทียมสื่อสารทหาร — พัฒนาร่วมกับฝรั่งเศส",
+      "ศึกษาแสงออโรราเหนือ — พัฒนาร่วมกับนอร์เวย์"
+    ],
+    ans: 1,
+    exp: "<strong>THEOS-2</strong> (Thailand Earth Observation Satellite 2) พัฒนาร่วมกับ Surrey Satellite Technology (SSTL) สหราชอาณาจักร ส่งขึ้นวงโคจรที่สูง 621 กม. เมื่อ 7 ต.ค. 2566 กล้องถ่ายภาพ Optical ความละเอียด 50 ซม. ใช้เพื่อเกษตร ผังเมือง บริหารจัดการน้ำ และติดตามภัยพิบัติ อยู่ภายใต้ GISTDA"
+  },
+  {
+    cat: "🌫️ สิ่งแวดล้อม (ไทย)",
+    src: "IQAir World Air Quality Report 2024; กรมควบคุมมลพิษ; สถาบันวิจัยดาราศาสตร์แห่งชาติ",
+    text: "วิกฤตฝุ่น PM2.5 ในภาคเหนือของไทย (เชียงใหม่ติดอันดับ 1–2 เมืองมลพิษสูงสุดของโลก ม.ค.–เม.ย.) เกิดจากปัจจัยใดเป็นหลัก?",
+    opts: [
+      "การระเบิดของภูเขาไฟใต้ทะเลในทะเลอันดามัน",
+      "โรงงานอุตสาหกรรมปิโตรเคมีที่ขยายตัวในเชียงใหม่",
+      "การเผาเศษพืชไร่และไฟป่าในพื้นที่ รวมกับควันไฟจากเมียนมาร์–ลาว และสภาพ Temperature Inversion ที่กักฝุ่นในหุบเขา",
+      "ลมมรสุมพัดฝุ่นทะเลทรายโกบีจากจีนโดยตรง",
+      "การปล่อยก๊าซจากบ่อก๊าซธรรมชาติใต้ดินในภาคเหนือ"
+    ],
+    ans: 2,
+    exp: "<strong>PM2.5 ภาคเหนือ</strong> มาจาก 3 ปัจจัยหลัก: (1) การเผาพื้นที่เกษตรและไฟป่าในประเทศ (2) ควันข้ามแดนจากเมียนมาร์และลาว (3) <strong>Temperature Inversion</strong> — อากาศอุ่นลอยอยู่เหนืออากาศเย็น กักฝุ่นไว้ในหุบเขา ไม่กระจายตัว IQAir 2024 จัดเชียงใหม่อันดับ 1–2 เมืองมลพิษสูงสุดในโลกหลายครั้ง"
+  },
+
+  /* ── 🌍 ข่าวโลก ── */
+  {
+    cat: "⚛️ ฟิสิกส์ & พลังงาน",
+    src: "Abu-Shawareb et al. (2022) Physical Review Letters; Lawrence Livermore National Laboratory, Dec 5, 2022",
+    text: "ในเดือนธันวาคม 2565 ห้องทดลอง NIF (National Ignition Facility) สหรัฐฯ บรรลุ \"Ignition\" ในปฏิกิริยา Nuclear Fusion เป็นครั้งแรก หมายความว่าอะไร?",
+    opts: [
+      "สร้างเครื่องปฏิกรณ์ Fusion เชิงพาณิชย์แห่งแรกของโลกสำเร็จ",
+      "ผลิตพลังงาน Fusion ได้มากกว่าพลังงานเลเซอร์ที่ใส่เข้าไป (Net Energy Gain) เป็นครั้งแรก",
+      "พัฒนาเชื้อเพลิง Fusion จากน้ำทะเลได้สำเร็จ",
+      "ค้นพบธาตุใหม่จากปฏิกิริยา Fusion ที่อุณหภูมิสูง",
+      "สาธิต Cold Fusion ในระดับห้องปฏิบัติการ"
+    ],
+    ans: 1,
+    exp: "<strong>NIF Ignition</strong> (5 ธ.ค. 2565): ใช้เลเซอร์ 192 ลำ ส่งพลังงาน 2.05 MJ เข้าไปยังเม็ดเชื้อเพลิง และได้พลังงาน Fusion ออกมา 3.15 MJ — ครั้งแรกในประวัติศาสตร์ที่ได้ <strong>Net Energy Gain</strong> จาก Fusion แม้ยังห่างจากการผลิตไฟฟ้าเชิงพาณิชย์มาก แต่เป็นหลักไมล์สำคัญมากทางวิทยาศาสตร์"
+  },
+  {
+    cat: "🧬 ชีววิทยา & พันธุกรรม",
+    src: "Nobel Prize in Chemistry 2024 – Baker, Hassabis, Jumper; DeepMind AlphaFold 2021",
+    text: "AlphaFold ของ Google DeepMind แก้ปัญหาทางวิทยาศาสตร์อะไร จนได้รับรางวัลโนเบลเคมีปี 2567?",
+    opts: [
+      "ทำนายพายุและสภาพอากาศล่วงหน้าได้แม่นยำ 100%",
+      "ทำนายโครงสร้าง 3 มิติของโปรตีนจากลำดับกรดอะมิโน แก้ปัญหา Protein Folding ที่ค้างมา 50 ปี",
+      "ออกแบบเชื้อเพลิงจรวดรุ่นใหม่สำหรับยาน Starship",
+      "วิเคราะห์ตลาดหุ้นและพยากรณ์วิกฤตเศรษฐกิจ",
+      "สังเคราะห์ยาปฏิชีวนะชนิดใหม่จากโปรตีนของแบคทีเรีย"
+    ],
+    ans: 1,
+    exp: "<strong>AlphaFold 2</strong> ใช้ Deep Learning ทำนายโครงสร้าง 3D ของโปรตีนจากลำดับกรดอะมิโนได้แม่นยำเทียบเท่าการทดลองจริง แก้ปัญหา Protein Folding Problem ที่นักวิทยาศาสตร์พยายามมากกว่า 50 ปี Demis Hassabis, John Jumper (DeepMind) และ David Baker (UW) ได้รับโนเบลเคมี 2567 — มีผลต่อการพัฒนายาและวัคซีนอย่างมาก"
+  },
+  {
+    cat: "🚀 อวกาศ",
+    src: "SpaceX Starship Integrated Flight Test 5 – Oct 13, 2024; SpaceX Official",
+    text: "SpaceX สำเร็จอะไรเป็นครั้งแรกในประวัติศาสตร์ระหว่างการทดสอบ Starship Flight Test 5 (ต.ค. 2567)?",
+    opts: [
+      "ส่งมนุษย์ไปเหยียบดาวอังคารครั้งแรก",
+      "จับ Super Heavy Booster ขนาดยักษ์กลับมาที่หอปล่อยด้วยแขนกล \"Mechazilla\" แทนการลงจอดบนขาตั้ง",
+      "ส่งดาวเทียม Starlink 1,000 ดวงในครั้งเดียว",
+      "บินวงโคจรรอบดาวอังคารได้สำเร็จ",
+      "ทดสอบเครื่องยนต์ที่ใช้ไฮโดรเจนเหลวในอวกาศเป็นครั้งแรก"
+    ],
+    ans: 1,
+    exp: "<strong>Starship Flight Test 5</strong> (13 ต.ค. 2567): SpaceX จับ Super Heavy Booster กลับมายังหอปล่อยด้วยแขนกลยักษ์ที่เรียกว่า <strong>Mechazilla (Chopstick arms)</strong> ได้สำเร็จเป็นครั้งแรกในประวัติศาสตร์ วิธีนี้ลดเวลา Turnaround และต้นทุนได้อย่างมาก เป็นก้าวสำคัญสู่การเดินทางไปดาวอังคาร"
+  }
+];
+
+let currentQ = 0;
+let score = 0;
+let answered = false;
+let shuffled = [];
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function startQuiz() {
+  shuffled = shuffle(QUESTIONS);
+  currentQ = 0;
+  score = 0;
+  document.getElementById('intro').classList.add('hide');
+  document.getElementById('quiz').style.display = 'block';
+  document.getElementById('footerNote').style.display = 'none';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = shuffled[currentQ];
+  const total = shuffled.length;
+
+  document.getElementById('qNum').textContent = `ข้อ ${currentQ + 1} / ${total}`;
+  document.getElementById('scoreLive').textContent = `คะแนน: ${score}`;
+  document.getElementById('qCat').textContent = q.cat;
+  document.getElementById('categoryBadge').textContent = q.cat.split(' ')[0];
+  document.getElementById('qNumLabel').textContent = `ข้อที่ ${String(currentQ + 1).padStart(2, '0')}`;
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('qSource').textContent = q.src ? `📄 ${q.src}` : '';
+  document.getElementById('pFill').style.width = `${(currentQ / total) * 100}%`;
+
+  const exp = document.getElementById('explanation');
+  exp.innerHTML = '';
+  exp.classList.remove('show');
+
+  const btnNext = document.getElementById('btnNext');
+  btnNext.classList.remove('show');
+  btnNext.textContent = currentQ < total - 1 ? 'ข้อถัดไป →' : 'ดูผลคะแนน →';
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D', 'E'];
+
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-label">${labels[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    grid.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = shuffled[currentQ];
+  const btns = document.querySelectorAll('.opt-btn');
+
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.ans) btn.classList.add('correct');
+    else if (i === idx && idx !== q.ans) btn.classList.add('wrong');
+  });
+
+  if (idx === q.ans) score++;
+
+  const exp = document.getElementById('explanation');
+  exp.innerHTML = `💡 ${q.exp}`;
+  exp.classList.add('show');
+
+  document.getElementById('scoreLive').textContent = `คะแนน: ${score}`;
+  document.getElementById('btnNext').classList.add('show');
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= shuffled.length) {
+    showScore();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showScore() {
+  document.getElementById('quiz').style.display = 'none';
+  const sc = document.getElementById('scoreScreen');
+  sc.classList.add('show');
+  document.getElementById('footerNote').style.display = 'block';
+
+  const total = shuffled.length;
+  const pct = Math.round((score / total) * 100);
+  const wrong = total - score;
+
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('finalDenom').textContent = `/${total}`;
+  document.getElementById('sCor').textContent = score;
+  document.getElementById('sWrong').textContent = wrong;
+  document.getElementById('sPct').textContent = pct + '%';
+
+  let title, sub;
+  if (pct >= 80) { title = '🌟 ยอดเยี่ยมมาก!'; sub = 'คุณพร้อมสำหรับ TPAT3 แล้ว!'; }
+  else if (pct >= 60) { title = '👍 ดีมาก!'; sub = 'ทบทวนอีกนิดก็พร้อม TPAT3 แล้ว'; }
+  else if (pct >= 40) { title = '📚 ยังพอไปได้'; sub = 'ควรทบทวนหัวข้อที่ตอบผิดเพิ่มเติม'; }
+  else { title = '💪 ต้องพยายามต่อไป!'; sub = 'อ่านข่าวสารวิทยาศาสตร์เพิ่มเติมและลองใหม่'; }
+
+  document.getElementById('scoreTitle').textContent = title;
+  document.getElementById('scoreSub').textContent = sub;
+
+  setTimeout(() => {
+    const arc = document.getElementById('ringArc');
+    arc.style.strokeDashoffset = 314 - (314 * pct / 100);
+  }, 200);
+}
+
+function restartQuiz() {
+  document.getElementById('scoreScreen').classList.remove('show');
+  shuffled = shuffle(QUESTIONS);
+  currentQ = 0;
+  score = 0;
+  document.getElementById('quiz').style.display = 'block';
+  document.getElementById('footerNote').style.display = 'none';
+  renderQuestion();
+}
+</script>
+</body>
+</html>
