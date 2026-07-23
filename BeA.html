@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UdchabeA - Homepage</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Sarabun & Prompt for clean Thai/English look) -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons (like Home icon) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+        }
+        /* Smooth scale transitions */
+        .modal-transition {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        /* Custom scrollbar for beautiful UI */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FCD3B6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #F26A25;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-[#FCD3B6] min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Header / Navigation Bar -->
+    <header class="w-full bg-[#FCD3B6] px-4 py-3 md:px-8 flex items-center justify-between border-b border-[#F9B284]/30 sticky top-0 z-40 backdrop-blur-md bg-opacity-90">
+        <!-- Logo Area -->
+        <div class="flex items-center space-x-2">
+            <!-- Home Icon Badge -->
+            <button onclick="showView('home'); showToast('ยินดีต้อนรับกลับสู่หน้าหลัก!', 'info')" class="bg-[#F26A25] hover:scale-105 active:scale-95 transition-all p-2 rounded-full flex items-center justify-center text-white w-10 h-10 md:w-12 md:h-12 shadow-sm focus:outline-none">
+                <i class="fa-solid fa-house text-lg md:text-2xl"></i>
+            </button>
+            <!-- Brand Name & Capybara Mascot -->
+            <div class="flex items-center space-x-1 relative">
+                <span class="text-2xl md:text-3xl font-extrabold text-[#111111] tracking-tight select-none">UdchabeA</span>
+                <!-- Interactive Capybara Mascot -->
+                <button id="capybaraBtn" onclick="triggerCapybaraTalk()" class="text-2xl md:text-3xl hover:scale-125 active:scale-90 transition-transform duration-150 focus:outline-none cursor-pointer filter hover:drop-shadow-lg" title="คลิกคุยกับคาปิบาร่า!">
+                    🦫🕶️
+                </button>
+                <!-- Mascot Chat Bubble -->
+                <div id="capybaraBubble" class="absolute -bottom-16 left-20 bg-white text-[#111111] text-xs font-semibold py-2 px-3 rounded-xl shadow-lg border border-orange-200 hidden z-50 whitespace-nowrap after:content-[''] after:absolute after:left-0 after:top-1/2 after:-translate-x-full after:-translate-y-1/2 after:border-8 after:border-y-transparent after:border-l-transparent after:border-r-white">
+                    หน่ำใจเลยพี่ชาย! 🍊
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Navigation Links -->
+        <nav class="flex items-center gap-1 sm:gap-2 md:gap-4">
+            <button id="navHome" onclick="showView('home')" class="px-3 py-1.5 md:px-4 rounded-full font-semibold text-sm md:text-base transition duration-200 flex items-center gap-2">
+                <i class="fa-solid fa-house-chimney text-sm"></i>
+                <span class="hidden sm:inline">หน้าหลัก</span>
+            </button>
+            <button id="navNews" onclick="showView('news')" class="px-3 py-1.5 md:px-4 rounded-full font-semibold text-sm md:text-base transition duration-200 flex items-center gap-2">
+                <i class="fa-regular fa-newspaper text-sm"></i>
+                <span class="hidden sm:inline">ข่าวสาร</span>
+            </button>
+            <!-- ปุ่มเข้าหน้าหลังบ้าน — ซ่อนไว้ แสดงเฉพาะเมื่อล็อกอินด้วยบัญชีแอดมิน (คุมโดย updateUIForAuth) -->
+            <button id="navAdmin" onclick="showView('admin')" class="hidden px-3 py-1.5 md:px-4 rounded-full font-semibold text-sm md:text-base transition duration-200 items-center gap-2">
+                <i class="fa-solid fa-screwdriver-wrench text-sm"></i>
+                <span class="hidden sm:inline">หลังบ้าน</span>
+            </button>
+        </nav>
+
+        <!-- Action Buttons (จะถูกอัปเดตแบบ Dynamic ผ่าน JavaScript ตามสถานะล็อกอิน) -->
+        <div id="authButtonsContainer" class="flex items-center space-x-2 md:space-x-4">
+            <button onclick="openModal('loginModal')" class="bg-[#F26A25] hover:bg-[#d9591e] active:scale-95 text-white px-4 py-1.5 md:px-6 md:py-2 rounded-full font-medium transition duration-200 text-sm md:text-base shadow-sm">
+                Login
+            </button>
+            <button onclick="openModal('registerModal')" class="bg-[#FCEEE3] hover:bg-white active:scale-95 text-[#111111] px-4 py-1.5 md:px-6 md:py-2 rounded-full font-medium border border-gray-200 transition duration-200 text-sm md:text-base shadow-sm">
+                Get Started
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area with Basketball Background -->
+    <main id="view-home" class="relative flex-grow flex flex-col justify-center items-center py-8 px-4 md:px-12 bg-cover bg-center transition-all duration-500"
+          style="background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.35)), url('https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=1920&auto=format&fit=crop');">
+        
+        <!-- Grid Layout for Desktop, Stacked for Mobile -->
+        <div class="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center z-10">
+            
+            <!-- Left Side Card (Join Us / Subscribe with active transitions) -->
+            <div class="lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4">
+                <h2 class="text-white text-3xl md:text-5xl font-extrabold tracking-wide drop-shadow-md mb-2">
+                    Join us
+                </h2>
+                <div id="subscribeCard" class="bg-[#F9B284] bg-opacity-90 p-6 md:p-8 rounded-[2rem] shadow-xl border border-white/20 max-w-md w-full transition-all duration-300 transform hover:shadow-2xl">
+                    <!-- Default View -->
+                    <div id="subViewDefault" class="block">
+                        <p class="text-[#111111] text-lg md:text-2xl font-medium leading-relaxed mb-6">
+                            Subscribe for a an exclusive experience and special events
+                        </p>
+                        <div class="flex justify-center lg:justify-end">
+                            <button onclick="toggleSubscribeForm(true)" class="bg-[#FCEEE3] hover:bg-white active:scale-95 text-[#111111] px-6 py-2.5 rounded-full font-semibold transition duration-200 text-base shadow-md">
+                                Continue
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Email Input Form View (Interactive) -->
+                    <div id="subViewForm" class="hidden">
+                        <h4 class="text-[#111111] text-lg font-bold mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-envelope"></i> กรอกอีเมลเพื่อติดตามเรา
+                        </h4>
+                        <form onsubmit="handleSubscribeSubmit(event)" class="space-y-4">
+                            <input type="email" id="subEmail" required placeholder="example@email.com" 
+                                class="w-full px-4 py-3 rounded-xl bg-[#FCEEE3] text-[#111111] placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#F26A25] transition duration-200" />
+                            <div class="flex items-center justify-between pt-2">
+                                <button type="button" onclick="toggleSubscribeForm(false)" class="text-gray-700 hover:text-[#111111] font-medium text-sm flex items-center gap-1">
+                                    <i class="fa-solid fa-arrow-left"></i> ย้อนกลับ
+                                </button>
+                                <button type="submit" class="bg-[#F26A25] hover:bg-[#d9591e] active:scale-95 text-white px-6 py-2 rounded-xl font-bold transition duration-150 shadow-md">
+                                    ส่งข้อมูล
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Success View -->
+                    <div id="subViewSuccess" class="hidden text-center py-4">
+                        <div class="inline-flex items-center justify-center bg-green-500 text-white rounded-full p-3 mb-4 animate-bounce">
+                            <i class="fa-solid fa-check text-2xl"></i>
+                        </div>
+                        <h4 class="text-[#111111] text-xl font-extrabold mb-2">สมัครสมาชิกเรียบร้อย!</h4>
+                        <p class="text-[#111111]/80 text-sm mb-4">ขอบคุณที่ร่วมเป็นส่วนหนึ่งของครอบครัว UdchabeA</p>
+                        <button onclick="resetSubscribeForm()" class="text-[#F26A25] hover:underline text-xs font-semibold">
+                            สมัครใหม่อีกครั้ง
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty space in the middle to let the basketball action image shine (on desktop) -->
+            <div class="hidden lg:block lg:col-span-2"></div>
+
+            <!-- Right Side Card (Today News / Featured: Knicks 2026 Champions) -->
+            <div class="lg:col-span-5 flex justify-center lg:justify-end">
+                <div class="bg-[#F9B284] bg-opacity-95 p-6 md:p-8 rounded-[2.5rem] shadow-2xl border border-white/20 w-full max-w-md flex flex-col items-center transform hover:scale-[1.02] transition-transform duration-300">
+                    <h3 class="text-[#111111] text-2xl md:text-4xl font-extrabold tracking-tight mb-4 select-none">
+                        Today News
+                    </h3>
+
+                    <!-- News Image Container -->
+                    <div class="relative w-full rounded-lg overflow-hidden shadow-md mb-4 bg-gray-900 border border-white/10 aspect-[4/3] flex items-center justify-center group cursor-pointer" onclick="openArticle('knicks-title')">
+                        <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                             src="https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=600&auto=format&fit=crop"
+                             alt="New York Knicks 2026 NBA Champions"
+                             onerror="this.src='https://images.unsplash.com/photo-1505666287802-931dc83948e9?q=80&w=600&auto=format&fit=crop'">
+
+                        <!-- Hover Overlay to indicate Click to Read -->
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <span class="text-white font-semibold flex items-center gap-2 bg-black/60 px-4 py-2 rounded-full text-sm">
+                                <i class="fa-solid fa-book-open"></i> อ่านบทความเต็ม
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- News Text -->
+                    <p class="text-[#111111] text-base md:text-xl font-bold text-center leading-snug mb-4 hover:text-[#F26A25] cursor-pointer" onclick="openArticle('knicks-title')">
+                        นิวยอร์ก นิกส์ คว้าแชมป์ NBA 2026 ทุบสเปอร์สในเกม 5 คว้าแชมป์แรกในรอบ 53 ปี
+                    </p>
+
+                    <!-- Interactive Action Row for News -->
+                    <div class="w-full border-t border-black/10 pt-4 flex items-center justify-around text-gray-800">
+                        <!-- Like Button -->
+                        <button onclick="toggleLike()" class="flex items-center gap-2 hover:text-[#F26A25] transition duration-150 group">
+                            <i id="likeIcon" class="fa-regular fa-heart text-xl group-hover:scale-125 transition-transform"></i>
+                            <span class="font-bold text-sm" id="likeCount">3,204</span>
+                        </button>
+
+                        <!-- Read Comments Button -->
+                        <button onclick="openArticle('knicks-title')" class="flex items-center gap-2 hover:text-blue-600 transition duration-150 group">
+                            <i class="fa-regular fa-comment text-xl group-hover:scale-125 transition-transform"></i>
+                            <span class="font-bold text-sm">2</span>
+                        </button>
+
+                        <!-- Copy Link / Share Button -->
+                        <button onclick="copyNewsLink()" class="flex items-center gap-2 hover:text-green-600 transition duration-150 group">
+                            <i class="fa-regular fa-share-from-square text-xl group-hover:scale-125 transition-transform"></i>
+                            <span class="font-bold text-sm">แชร์</span>
+                        </button>
+                    </div>
+
+                    <!-- Entry point to the full News page -->
+                    <button onclick="showView('news')" class="mt-5 w-full bg-[#F26A25] hover:bg-[#d9591e] active:scale-95 text-white py-2.5 rounded-full font-bold transition duration-200 shadow-md flex items-center justify-center gap-2">
+                        ดูข่าวทั้งหมด <i class="fa-solid fa-arrow-right text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ==================== NEWS PAGE VIEW (toggled via showView) ==================== -->
+    <main id="view-news" class="hidden flex-grow w-full px-4 py-8 md:px-12 md:py-12">
+        <div class="max-w-7xl mx-auto">
+            <!-- Page Heading -->
+            <div class="mb-8 text-center md:text-left">
+                <h2 class="text-3xl md:text-5xl font-extrabold text-[#111111] tracking-tight flex items-center justify-center md:justify-start gap-3">
+                    <i class="fa-regular fa-newspaper text-[#F26A25]"></i> ข่าวสาร UdchabeA
+                </h2>
+                <p class="text-[#111111]/70 mt-2 text-sm md:text-base">รวมข่าวเด็ดวงการกีฬา อัปเดตสด ๆ ทุกวันจากทีมงาน UdchabeA Sports Desk</p>
+            </div>
+
+            <!-- Featured / Hero Article -->
+            <div id="newsHero" class="mb-10"></div>
+
+            <!-- Category Filter Chips -->
+            <div id="newsFilters" class="flex flex-wrap gap-2 mb-6"></div>
+
+            <!-- Article Grid -->
+            <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+    </main>
+
+    <!-- ==================== ADMIN BACK-OFFICE VIEW (แอดมินเท่านั้น) ==================== -->
+    <main id="view-admin" class="hidden flex-grow w-full px-4 py-8 md:px-12 md:py-12">
+        <div class="max-w-7xl mx-auto">
+            <!-- Admin Heading -->
+            <div class="mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-3">
+                <div>
+                    <h2 class="text-3xl md:text-5xl font-extrabold text-[#111111] tracking-tight flex items-center gap-3">
+                        <i class="fa-solid fa-screwdriver-wrench text-[#F26A25]"></i> หลังบ้าน UdchabeA
+                    </h2>
+                    <p class="text-[#111111]/70 mt-2 text-sm md:text-base">ระบบจัดการเนื้อหาสำหรับผู้ดูแล — <span id="adminWho" class="font-semibold text-[#F26A25]"></span></p>
+                </div>
+                <!-- Tab Switcher -->
+                <div class="flex gap-2 bg-white/60 p-1 rounded-full shadow-sm w-max">
+                    <button id="adminTabArticles" onclick="switchAdminTab('articles')" class="px-4 py-2 rounded-full font-semibold text-sm transition">
+                        <i class="fa-regular fa-newspaper"></i> จัดการข่าว
+                    </button>
+                    <button id="adminTabMembers" onclick="switchAdminTab('members')" class="px-4 py-2 rounded-full font-semibold text-sm transition">
+                        <i class="fa-solid fa-users"></i> จัดการสมาชิก
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== Articles Management Panel ===== -->
+            <section id="adminPanelArticles">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold text-[#111111]">รายการข่าวทั้งหมด (<span id="adminArticleCount">0</span>)</h3>
+                    <button onclick="openArticleEditor()" class="bg-[#F26A25] hover:bg-[#d9591e] active:scale-95 text-white px-4 py-2 rounded-full font-semibold text-sm shadow-sm flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> เพิ่มข่าวใหม่
+                    </button>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-[#FCEEE3] text-[#111111] uppercase text-xs">
+                            <tr>
+                                <th class="px-4 py-3">รูป</th>
+                                <th class="px-4 py-3">หัวข้อ</th>
+                                <th class="px-4 py-3 hidden md:table-cell">หมวดหมู่</th>
+                                <th class="px-4 py-3 hidden lg:table-cell">วันที่</th>
+                                <th class="px-4 py-3 hidden sm:table-cell text-right">ไลก์</th>
+                                <th class="px-4 py-3 text-right">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminArticlesTable" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== Members Management Panel ===== -->
+            <section id="adminPanelMembers" class="hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold text-[#111111]">สมาชิกทั้งหมด (<span id="adminMemberCount">0</span>)</h3>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-[#FCEEE3] text-[#111111] uppercase text-xs">
+                            <tr>
+                                <th class="px-4 py-3">ชื่อ</th>
+                                <th class="px-4 py-3">อีเมล</th>
+                                <th class="px-4 py-3">สิทธิ์</th>
+                                <th class="px-4 py-3 hidden sm:table-cell">สถานะ</th>
+                                <th class="px-4 py-3 text-right">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminMembersTable" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-[#111111]/50 mt-3"><i class="fa-solid fa-shield-halved"></i> ระบบไม่แสดงรหัสผ่าน/แฮชของสมาชิก และไม่สามารถลบบัญชีแอดมินหรือบัญชีที่กำลังใช้งานอยู่ได้</p>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer Area -->
+    <footer class="w-full bg-[#FCEEE3] text-xs md:text-sm py-4 px-4 md:px-12 border-t border-[#F9B284]/40">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0">
+            <!-- Left & Center Footnotes Info -->
+            <div class="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-12">
+                <div class="flex flex-col">
+                    <span class="font-bold text-[#F26A25] text-sm md:text-base">About us</span>
+                    <a href="#" onclick="showToast('กำลังเชื่อมต่อฝ่ายสนับสนุนลูกค้า...', 'info')" class="text-gray-600 font-medium hover:text-[#F26A25] transition">Suppport</a>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-bold text-gray-800 cursor-pointer hover:text-blue-600 transition" onclick="showToast('กำลังโทรหาฝ่ายลูกค้าสัมพันธ์: 676-676-6767', 'info')">676-676-6767</span>
+                    <span class="text-gray-500">@2026 07Athit & 23Suphalerk</span>
+                </div>
+            </div>
+            
+            <!-- Right Links Info -->
+            <div class="flex flex-row space-x-6 font-semibold text-gray-700">
+                <a href="#" onclick="showToast('หน้าต่างช่วยเหลือจะพร้อมใช้งานเร็ว ๆ นี้', 'info')" class="hover:text-[#F26A25] transition duration-150">Help</a>
+                <a href="#" onclick="showToast('เงื่อนไขและข้อตกลงในการใช้งาน', 'info')" class="hover:text-[#F26A25] transition duration-150">Terms</a>
+                <a href="#" onclick="showToast('ฟีเจอร์การช่วยเหลือพิเศษ', 'info')" class="hover:text-[#F26A25] transition duration-150">Accessibility</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALS & POPUPS SYSTEM ==================== -->
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center opacity-0 pointer-events-none modal-transition">
+        <div class="bg-white rounded-3xl p-6 md:p-8 max-w-sm w-full mx-4 shadow-2xl relative transform scale-95 transition-all">
+            <button onclick="closeModal('loginModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="text-2xl font-bold text-gray-900 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-right-to-bracket text-[#F26A25]"></i> เข้าสู่ระบบ
+            </h3>
+            <p class="text-xs text-gray-400 mb-6">กรอกอีเมลและรหัสผ่านเพื่อเข้าใช้งานบัญชีของคุณ</p>
+            
+            <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">อีเมลผู้ใช้งาน</label>
+                    <input type="email" id="loginEmail" required placeholder="your@email.com" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#F26A25] text-sm" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">รหัสผ่าน</label>
+                    <div class="relative">
+                        <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full px-4 py-2.5 pr-10 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#F26A25] text-sm" />
+                        <button type="button" onclick="togglePasswordVisibility('loginPassword', 'loginPassIcon')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none">
+                            <i id="loginPassIcon" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <label for="loginRemember" class="flex items-center gap-2 text-xs text-gray-500 cursor-pointer select-none">
+                        <input type="checkbox" id="loginRemember" class="rounded text-[#F26A25] focus:ring-[#F26A25]" />
+                        จดจำฉันไว้
+                    </label>
+                    <a href="#" onclick="showToast('ระบบรีเซ็ตรหัสผ่านกำลังปรับปรุง ขออภัยในความไม่สะดวกครับ', 'info')" class="text-xs text-[#F26A25] hover:underline">ลืมรหัสผ่านใช่ไหม?</a>
+                </div>
+                
+                <!-- Demo Login Quick-Fill Alert -->
+                <div class="bg-orange-50 border border-orange-100 p-3 rounded-xl flex items-center justify-between text-xs text-orange-800">
+                    <div>
+                        <p class="font-bold">💡 อยากลองทดสอบเลยไหม?</p>
+                        <p class="text-orange-600 font-medium">ใช้บัญชีเดโมที่ระบบเตรียมไว้ให้</p>
+                    </div>
+                    <button type="button" onclick="quickFillDemo()" class="bg-[#F26A25] hover:bg-[#d9591e] text-white px-2.5 py-1.5 rounded-lg font-bold transition">
+                        ใช้บัญชีเดโม
+                    </button>
+                </div>
+
+                <button type="submit" class="w-full bg-[#F26A25] hover:bg-[#d9591e] text-white py-3 rounded-xl font-bold transition duration-150 shadow-md">
+                    ลงชื่อเข้าใช้
+                </button>
+            </form>
+            
+            <div class="mt-4 text-center">
+                <span class="text-xs text-gray-500">ยังไม่มีบัญชีกับเรา? </span>
+                <button onclick="closeModal('loginModal'); setTimeout(() => openModal('registerModal'), 200);" class="text-xs text-[#F26A25] font-bold hover:underline">สมัครสมาชิกใหม่</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register (Get Started) Modal -->
+    <div id="registerModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center opacity-0 pointer-events-none modal-transition">
+        <div class="bg-white rounded-3xl p-6 md:p-8 max-w-md w-full mx-4 shadow-2xl relative transform scale-95 transition-all">
+            <button onclick="closeModal('registerModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="text-2xl font-bold text-gray-900 mb-1 flex items-center gap-2">
+                <i class="fa-solid fa-user-plus text-[#F26A25]"></i> สมัครสมาชิกใหม่
+            </h3>
+            <p class="text-xs text-gray-400 mb-6">สร้างบัญชีผู้ใช้เพื่อรับสิทธิพิเศษร่วมกับ UdchabeA</p>
+
+            <form onsubmit="handleRegisterSubmit(event)" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">ชื่อจริง</label>
+                        <input type="text" id="regFirstName" required placeholder="สมชาย" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#F26A25] text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">นามสกุล</label>
+                        <input type="text" id="regLastName" required placeholder="ดีใจ" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#F26A25] text-sm" />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">อีเมลผู้ใช้งาน</label>
+                    <input type="email" id="regEmail" required placeholder="your@email.com" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#F26A25] text-sm" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">สร้างรหัสผ่าน</label>
+                    <div class="relative">
+                        <input type="password" id="regPassword" required placeholder="อย่างน้อย 6 ตัวอักษร" minlength="6" oninput="updatePasswordStrength()" class="w-full px-4 py-2.5 pr-10 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#F26A25] text-sm" />
+                        <button type="button" onclick="togglePasswordVisibility('regPassword', 'regPassIcon')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none">
+                            <i id="regPassIcon" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                    <!-- Password Strength Indicator -->
+                    <div id="regPassStrength" class="hidden mt-2">
+                        <div class="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+                            <div id="regPassStrengthBar" class="h-full w-0 rounded-full transition-all duration-300"></div>
+                        </div>
+                        <p id="regPassStrengthText" class="text-xs font-semibold mt-1"></p>
+                    </div>
+                </div>
+                <div class="flex items-start">
+                    <input type="checkbox" required id="agreeTerms" class="mt-1 mr-2 rounded text-[#F26A25] focus:ring-[#F26A25]" />
+                    <label for="agreeTerms" class="text-xs text-gray-500 leading-normal">ฉันยอมรับเงื่อนไข นโยบายข้อมูลส่วนบุคคล และข้อตกลงการใช้บริการ UdchabeA</label>
+                </div>
+                <button type="submit" class="w-full bg-[#F26A25] hover:bg-[#d9591e] text-white py-3 rounded-xl font-bold transition duration-150 shadow-md">
+                    สมัครสมาชิกใหม่
+                </button>
+            </form>
+            
+            <div class="mt-4 text-center">
+                <span class="text-xs text-gray-500">มีบัญชีผู้ใช้อยู่แล้ว? </span>
+                <button onclick="closeModal('registerModal'); setTimeout(() => openModal('loginModal'), 200);" class="text-xs text-[#F26A25] font-bold hover:underline">เข้าสู่ระบบ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- News Article / Details & Comments Modal -->
+    <div id="newsModal" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center opacity-0 pointer-events-none modal-transition overflow-y-auto p-4 py-8">
+        <div class="bg-white rounded-3xl max-w-2xl w-full mx-auto shadow-2xl relative transform scale-95 transition-all flex flex-col max-h-[90vh]">
+            <!-- Close Button -->
+            <button onclick="closeModal('newsModal')" class="absolute top-4 right-4 bg-black/60 hover:bg-black/80 text-white rounded-full w-8 h-8 flex items-center justify-center text-lg z-10 transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <div class="overflow-y-auto p-6 md:p-8 space-y-6">
+                <!-- Cover Image -->
+                <div class="w-full h-64 rounded-2xl overflow-hidden shadow-inner bg-gray-950">
+                    <img id="articleImage" class="w-full h-full object-cover" src="" alt="UdchabeA News"
+                         onerror="this.src='https://images.unsplash.com/photo-1505666287802-931dc83948e9?q=80&w=1000&auto=format&fit=crop'">
+                </div>
+
+                <!-- Category Tag + Like -->
+                <div class="flex items-center justify-between">
+                    <span id="articleCategory" class="inline-block bg-orange-100 text-[#F26A25] text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">NEWS</span>
+                    <button onclick="toggleArticleLike()" class="flex items-center gap-2 text-gray-700 hover:text-[#F26A25] transition duration-150 group">
+                        <i id="articleLikeIcon" class="fa-regular fa-heart text-xl group-hover:scale-125 transition-transform"></i>
+                        <span class="font-bold text-sm" id="articleLikeCount">0</span>
+                    </button>
+                </div>
+
+                <!-- Headline -->
+                <h3 id="articleTitle" class="text-2xl md:text-3xl font-extrabold text-gray-900 leading-tight"></h3>
+
+                <!-- Author and Date info -->
+                <div class="flex items-center space-x-3 border-y border-gray-100 py-3">
+                    <div class="bg-[#F26A25] text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm">UB</div>
+                    <div>
+                        <p class="text-sm font-bold text-gray-800">UdchabeA Sports Desk</p>
+                        <p id="articleDate" class="text-xs text-gray-400"></p>
+                    </div>
+                </div>
+
+                <!-- Article Body -->
+                <div id="articleBody" class="text-gray-700 leading-relaxed text-sm md:text-base space-y-4"></div>
+
+                <!-- Live Comments Simulation -->
+                <div class="border-t border-gray-200 pt-6">
+                    <h4 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                        <i class="fa-regular fa-comments"></i> ความคิดเห็นจากแฟน ๆ
+                    </h4>
+
+                    <div id="articleComments" class="space-y-4 mb-6"></div>
+
+                    <!-- Post Comment Form -->
+                    <form onsubmit="handlePostComment(event)" class="flex gap-2">
+                        <input type="text" id="commentText" required placeholder="เขียนความคิดเห็นของคุณ..." class="flex-grow px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#F26A25] text-sm" />
+                        <button type="submit" class="bg-[#F26A25] hover:bg-[#d9591e] text-white px-5 rounded-xl font-bold transition">ส่ง</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin: Article Editor Modal (เพิ่ม/แก้ไขข่าว) -->
+    <div id="adminArticleModal" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center opacity-0 pointer-events-none modal-transition overflow-y-auto p-4 py-8">
+        <div class="bg-white rounded-3xl p-6 md:p-8 max-w-lg w-full mx-4 shadow-2xl relative transform scale-95 transition-all my-auto">
+            <button onclick="closeModal('adminArticleModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 id="adminArticleModalTitle" class="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-pen-to-square text-[#F26A25]"></i> เพิ่มข่าวใหม่
+            </h3>
+            <form onsubmit="handleArticleSave(event)" class="space-y-4">
+                <input type="hidden" id="artEditId" value="" />
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">หัวข้อข่าว *</label>
+                    <input type="text" id="artTitle" required placeholder="เช่น นิวยอร์ก นิกส์ คว้าแชมป์..." class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#F26A25] text-sm" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">หมวดหมู่ *</label>
+                        <input type="text" id="artCategory" required list="artCategoryList" placeholder="NBA Finals" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#F26A25] text-sm" />
+                        <datalist id="artCategoryList"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">วันที่</label>
+                        <input type="text" id="artDate" placeholder="18 มิถุนายน 2026" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#F26A25] text-sm" />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">คำโปรย (excerpt)</label>
+                    <input type="text" id="artExcerpt" placeholder="สรุปสั้น ๆ ของข่าว" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#F26A25] text-sm" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">เนื้อหา (1 ย่อหน้าต่อ 1 บรรทัด)</label>
+                    <textarea id="artBody" rows="5" placeholder="เขียนเนื้อหาข่าว... เว้นบรรทัดเพื่อขึ้นย่อหน้าใหม่" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#F26A25] text-sm"></textarea>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">URL รูปภาพ</label>
+                        <input type="url" id="artImage" placeholder="https://..." class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#F26A25] text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">จำนวนไลก์</label>
+                        <input type="number" id="artLikes" min="0" value="0" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#F26A25] text-sm" />
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeModal('adminArticleModal')" class="text-gray-500 hover:text-gray-800 font-medium text-sm px-4 py-2">ยกเลิก</button>
+                    <button type="submit" class="bg-[#F26A25] hover:bg-[#d9591e] active:scale-95 text-white px-6 py-2.5 rounded-xl font-bold transition duration-150 shadow-md">
+                        <i class="fa-solid fa-floppy-disk"></i> บันทึก
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- ==================== INTERACTIVITY JAVASCRIPT ==================== -->
+    <script>
+        // --- 1. Database Initialization (LocalStorage) ---
+        // หมายเหตุด้านความปลอดภัย: นี่เป็นระบบฝั่ง client ล้วน ๆ (ไม่มี backend)
+        // การ hash รหัสผ่านในเบราว์เซอร์ช่วยได้จำกัด เพราะทั้งข้อมูลและอัลกอริทึมอยู่ฝั่งผู้ใช้
+        // แต่ก็ยังดีกว่าการเก็บรหัสผ่านแบบ plaintext และเป็นเพดานความปลอดภัยที่ทำได้เมื่อไม่มี server
+        const DEMO_USER = { firstName: "เดโม", lastName: "ระบบ", email: "demo@udchabea.com", password: "password123" };
+        // บัญชีแอดมินสำเร็จรูปสำหรับเข้าระบบหลังบ้าน (role: 'admin') — ควรเปลี่ยนรหัสผ่านก่อนใช้งานจริง
+        const DEMO_ADMIN = { firstName: "แอดมิน", lastName: "UdchabeA", email: "admin@udchabea.com", password: "Admin@1234", role: "admin" };
+        const SESSION_DAYS_DEFAULT = 1;        // อายุ session ปกติ (วัน)
+        const SESSION_DAYS_REMEMBER = 30;      // อายุ session เมื่อเลือก "จดจำฉันไว้" (วัน)
+        const MAX_LOGIN_ATTEMPTS = 5;          // ล็อกหลังพยายามผิดเกินจำนวนนี้
+        const LOCKOUT_MS = 30 * 1000;          // ระยะเวลาที่ถูกล็อก (มิลลิวินาที)
+        const PBKDF2_ITERATIONS = 100000;
+
+        // --- Crypto helpers (Web Crypto API / PBKDF2-SHA256) ---
+        function bufToHex(buffer) {
+            return Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function generateSalt() {
+            return bufToHex(crypto.getRandomValues(new Uint8Array(16)));
+        }
+
+        async function hashPassword(password, saltHex) {
+            const enc = new TextEncoder();
+            const keyMaterial = await crypto.subtle.importKey(
+                'raw', enc.encode(password), { name: 'PBKDF2' }, false, ['deriveBits']
+            );
+            const saltBytes = Uint8Array.from(saltHex.match(/.{2}/g).map(h => parseInt(h, 16)));
+            const bits = await crypto.subtle.deriveBits(
+                { name: 'PBKDF2', salt: saltBytes, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+                keyMaterial, 256
+            );
+            return bufToHex(bits);
+        }
+
+        async function verifyPassword(password, saltHex, expectedHex) {
+            const actual = await hashPassword(password, saltHex);
+            return actual === expectedHex;
+        }
+
+        async function makeUserRecord(firstName, lastName, email, password, role = 'member') {
+            const salt = generateSalt();
+            const hash = await hashPassword(password, salt);
+            return { firstName, lastName, email, salt, hash, role };
+        }
+
+        // --- Session helpers (เก็บเฉพาะข้อมูลที่ไม่เป็นความลับ + วันหมดอายุ) ---
+        function setSession(user, remember) {
+            const days = remember ? SESSION_DAYS_REMEMBER : SESSION_DAYS_DEFAULT;
+            const session = {
+                firstName: user.firstName,
+                lastName: user.lastName,
+                email: user.email,
+                role: user.role || 'member',
+                expiresAt: Date.now() + days * 24 * 60 * 60 * 1000
+            };
+            localStorage.setItem('udchaba_current_user', JSON.stringify(session));
+        }
+
+        function getSession() {
+            const raw = localStorage.getItem('udchaba_current_user');
+            if (!raw) return null;
+            let session;
+            try { session = JSON.parse(raw); } catch (e) { return null; }
+            if (!session || !session.expiresAt || Date.now() > session.expiresAt) {
+                localStorage.removeItem('udchaba_current_user');
+                return null;
+            }
+            return session;
+        }
+
+        // ตรวจว่า session ปัจจุบันเป็นแอดมินหรือไม่ (ใช้ gate เมนู/หน้าหลังบ้าน)
+        function isAdmin() {
+            const s = getSession();
+            return !!s && s.role === 'admin';
+        }
+
+        // --- Validation + brute-force lockout helpers ---
+        function validateEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function getLockout(email) {
+            const all = JSON.parse(localStorage.getItem('udchaba_login_attempts') || '{}');
+            return all[email] || { count: 0, lockedUntil: 0 };
+        }
+
+        function setLockout(email, data) {
+            const all = JSON.parse(localStorage.getItem('udchaba_login_attempts') || '{}');
+            all[email] = data;
+            localStorage.setItem('udchaba_login_attempts', JSON.stringify(all));
+        }
+
+        function clearLockout(email) {
+            const all = JSON.parse(localStorage.getItem('udchaba_login_attempts') || '{}');
+            delete all[email];
+            localStorage.setItem('udchaba_login_attempts', JSON.stringify(all));
+        }
+
+        async function initDatabase() {
+            let users = JSON.parse(localStorage.getItem('udchaba_users') || 'null');
+
+            if (!users) {
+                // สร้างบัญชีเดโม + บัญชีแอดมินโดย hash รหัสผ่านตั้งแต่แรก (ไม่เคยเขียน plaintext ลง storage)
+                users = [
+                    await makeUserRecord(DEMO_USER.firstName, DEMO_USER.lastName, DEMO_USER.email, DEMO_USER.password, 'member'),
+                    await makeUserRecord(DEMO_ADMIN.firstName, DEMO_ADMIN.lastName, DEMO_ADMIN.email, DEMO_ADMIN.password, 'admin')
+                ];
+                localStorage.setItem('udchaba_users', JSON.stringify(users));
+            } else {
+                // ย้ายข้อมูลเก่า: hash รหัสผ่าน plaintext, เติม role ที่ขาด, และตรวจว่ามีบัญชีแอดมินหรือยัง
+                let migrated = false;
+                for (const user of users) {
+                    if (user.password && !user.hash) {
+                        user.salt = generateSalt();
+                        user.hash = await hashPassword(user.password, user.salt);
+                        delete user.password;
+                        migrated = true;
+                    }
+                    if (!user.role) {
+                        user.role = 'member';
+                        migrated = true;
+                    }
+                }
+                // ถ้ายังไม่มีบัญชีแอดมิน ให้ seed บัญชีแอดมินสำเร็จรูปเข้าไป
+                if (!users.some(u => u.role === 'admin')) {
+                    const existingAdmin = users.find(u => u.email === DEMO_ADMIN.email);
+                    if (existingAdmin) {
+                        existingAdmin.role = 'admin';
+                    } else {
+                        users.push(await makeUserRecord(DEMO_ADMIN.firstName, DEMO_ADMIN.lastName, DEMO_ADMIN.email, DEMO_ADMIN.password, 'admin'));
+                    }
+                    migrated = true;
+                }
+                if (migrated) localStorage.setItem('udchaba_users', JSON.stringify(users));
+            }
+
+            // ตรวจสอบสถานะการล็อกอินตอนเข้าหน้าเว็บครั้งแรก (จะล้าง session ที่หมดอายุให้ด้วย)
+            updateUIForAuth();
+        }
+
+        // --- 2. Authentication Logic ---
+        async function handleRegisterSubmit(event) {
+            event.preventDefault();
+
+            const firstName = document.getElementById('regFirstName').value.trim();
+            const lastName = document.getElementById('regLastName').value.trim();
+            const email = document.getElementById('regEmail').value.trim().toLowerCase();
+            const password = document.getElementById('regPassword').value;
+
+            if (!validateEmail(email)) {
+                showToast('รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง!', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showToast('รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษร!', 'error');
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem('udchaba_users')) || [];
+
+            // ตรวจสอบอีเมลซ้ำ
+            if (users.some(user => user.email === email)) {
+                showToast('อีเมลนี้ถูกใช้สมัครสมาชิกไปแล้ว!', 'error');
+                return;
+            }
+
+            // บันทึกผู้ใช้ใหม่ (เก็บ salt + hash เท่านั้น ไม่เก็บรหัสผ่าน)
+            const newUser = await makeUserRecord(firstName, lastName, email, password);
+            users.push(newUser);
+            localStorage.setItem('udchaba_users', JSON.stringify(users));
+
+            // เข้าสู่ระบบให้อัตโนมัติหลังสมัครเสร็จ
+            setSession(newUser, false);
+
+            closeModal('registerModal');
+            event.target.reset();
+            resetPasswordStrength();
+            updateUIForAuth();
+            showToast(`สมัครสมาชิกสำเร็จ! ยินดีต้อนรับคุณ ${firstName} 🎉`, 'success');
+        }
+
+        async function handleLoginSubmit(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+            const remember = document.getElementById('loginRemember').checked;
+
+            if (!validateEmail(email)) {
+                showToast('รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง!', 'error');
+                return;
+            }
+
+            // ตรวจสอบการล็อกจากการพยายามเข้าสู่ระบบผิดซ้ำ ๆ
+            const lockout = getLockout(email);
+            if (lockout.lockedUntil > Date.now()) {
+                const secs = Math.ceil((lockout.lockedUntil - Date.now()) / 1000);
+                showToast(`พยายามเข้าสู่ระบบผิดหลายครั้งเกินไป กรุณารออีก ${secs} วินาที`, 'error');
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem('udchaba_users')) || [];
+            const candidate = users.find(user => user.email === email);
+            const matched = candidate && candidate.hash
+                ? await verifyPassword(password, candidate.salt, candidate.hash)
+                : false;
+
+            if (matched) {
+                clearLockout(email);
+                setSession(candidate, remember);
+                closeModal('loginModal');
+                event.target.reset();
+                document.getElementById('loginRemember').checked = false;
+                updateUIForAuth();
+                showToast(`ยินดีต้อนรับกลับมาคุณ ${candidate.firstName}! 🏀`, 'success');
+            } else {
+                // บันทึกความพยายามที่ผิด และล็อกเมื่อเกินจำนวนที่กำหนด
+                const count = lockout.count + 1;
+                if (count >= MAX_LOGIN_ATTEMPTS) {
+                    setLockout(email, { count: 0, lockedUntil: Date.now() + LOCKOUT_MS });
+                    showToast(`พยายามผิด ${MAX_LOGIN_ATTEMPTS} ครั้ง บัญชีนี้ถูกล็อก ${LOCKOUT_MS / 1000} วินาที`, 'error');
+                } else {
+                    setLockout(email, { count, lockedUntil: 0 });
+                    showToast(`อีเมลหรือรหัสผ่านไม่ถูกต้อง (เหลืออีก ${MAX_LOGIN_ATTEMPTS - count} ครั้ง)`, 'error');
+                }
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('udchaba_current_user');
+            updateUIForAuth();
+            // ถ้ากำลังอยู่หน้าหลังบ้าน ให้เด้งกลับหน้าหลักหลังออกจากระบบ
+            if (!document.getElementById('view-admin').classList.contains('hidden')) {
+                showView('home');
+            }
+            showToast('คุณได้ออกจากระบบเรียบร้อยแล้ว บ๊ายบายครับ! 👋', 'info');
+        }
+
+        // ปรับอีเมลเริ่มต้นให้เป็นของโดเมนใหม่
+        function quickFillDemo() {
+            document.getElementById('loginEmail').value = 'demo@udchabea.com';
+            document.getElementById('loginPassword').value = 'password123';
+            showToast('กรอกข้อมูลเดโมสำเร็จ! กดปุ่มล็อกอินได้เลย', 'info');
+        }
+
+        // --- Password strength hint (register modal) ---
+        function scorePassword(pw) {
+            let score = 0;
+            if (pw.length >= 6) score++;
+            if (pw.length >= 10) score++;
+            if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+            if (/\d/.test(pw)) score++;
+            if (/[^A-Za-z0-9]/.test(pw)) score++;
+            return score; // 0..5
+        }
+
+        function updatePasswordStrength() {
+            const pw = document.getElementById('regPassword').value;
+            const wrap = document.getElementById('regPassStrength');
+            const bar = document.getElementById('regPassStrengthBar');
+            const text = document.getElementById('regPassStrengthText');
+
+            if (!pw) { resetPasswordStrength(); return; }
+            wrap.classList.remove('hidden');
+
+            const score = scorePassword(pw);
+            let label, colorBar, colorText, width;
+            if (score <= 2) { label = 'อ่อน'; colorBar = 'bg-red-500'; colorText = 'text-red-500'; width = '33%'; }
+            else if (score <= 3) { label = 'ปานกลาง'; colorBar = 'bg-yellow-500'; colorText = 'text-yellow-600'; width = '66%'; }
+            else { label = 'แข็งแรง'; colorBar = 'bg-green-500'; colorText = 'text-green-600'; width = '100%'; }
+
+            bar.className = `h-full rounded-full transition-all duration-300 ${colorBar}`;
+            bar.style.width = width;
+            text.className = `text-xs font-semibold mt-1 ${colorText}`;
+            text.textContent = `ความปลอดภัยของรหัสผ่าน: ${label}`;
+        }
+
+        function resetPasswordStrength() {
+            const wrap = document.getElementById('regPassStrength');
+            const bar = document.getElementById('regPassStrengthBar');
+            if (wrap) wrap.classList.add('hidden');
+            if (bar) bar.style.width = '0';
+        }
+
+        // อัปเดต UI เมนูด้านบนและส่วนประกอบตามสถานะผู้ใช้
+        function updateUIForAuth() {
+            const authContainer = document.getElementById('authButtonsContainer');
+            const currentUser = getSession();
+
+            // แสดง/ซ่อนปุ่มเมนู "หลังบ้าน" ตามสิทธิ์แอดมิน
+            const navAdmin = document.getElementById('navAdmin');
+            if (navAdmin) {
+                navAdmin.classList.toggle('hidden', !isAdmin());
+                navAdmin.classList.toggle('flex', isAdmin());
+            }
+
+            if (currentUser) {
+                // ได้รับตัวอักษรย่อสำหรับ Avatar
+                const initials = currentUser.firstName.substring(0, 2);
+                
+                // สลับปุ่มเป็นข้อมูลสมาชิก
+                authContainer.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <div class="flex items-center space-x-2 bg-white/40 px-3 py-1.5 rounded-full border border-orange-200">
+                            <div class="bg-[#F26A25] text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">
+                                ${initials}
+                            </div>
+                            <span class="text-sm font-bold text-[#111111] hidden sm:inline">สวัสดี, ${currentUser.firstName}</span>
+                        </div>
+                        <button onclick="handleLogout()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-full font-medium transition duration-200 text-sm shadow-sm flex items-center gap-1">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span class="hidden md:inline">Logout</span>
+                        </button>
+                    </div>
+                `;
+
+                // อัปเดตส่วนหน้าต่าง Subscribe ให้พิเศษมากขึ้นเมื่อล็อกอินอยู่
+                const subViewDefault = document.getElementById('subViewDefault');
+                if (subViewDefault && document.getElementById('subViewForm').classList.contains('hidden') && document.getElementById('subViewSuccess').classList.contains('hidden')) {
+                    subViewDefault.innerHTML = `
+                        <p class="text-[#111111] text-lg md:text-xl font-medium leading-relaxed mb-6">
+                            สวัสดีคุณ <span class="font-bold text-[#F26A25]">${currentUser.firstName}</span> ยินดีต้อนรับสู่สิทธิพิเศษระดับ Exclusive สำหรับผู้ใช้บริการ UdchabeA!
+                        </p>
+                        <div class="flex justify-center lg:justify-end">
+                            <button onclick="toggleSubscribeForm(true)" class="bg-[#F26A25] hover:bg-[#d9591e] text-white px-6 py-2.5 rounded-full font-semibold transition duration-200 text-base shadow-md">
+                                รับข้อเสนอพิเศษ
+                            </button>
+                        </div>
+                    `;
+                }
+
+            } else {
+                // ถ้ายังไม่ได้ล็อกอิน ให้ใช้ปุ่ม Login & Get Started แบบเดิม
+                authContainer.innerHTML = `
+                    <button onclick="openModal('loginModal')" class="bg-[#F26A25] hover:bg-[#d9591e] active:scale-95 text-white px-4 py-1.5 md:px-6 md:py-2 rounded-full font-medium transition duration-200 text-sm md:text-base shadow-sm">
+                        Login
+                    </button>
+                    <button onclick="openModal('registerModal')" class="bg-[#FCEEE3] hover:bg-white active:scale-95 text-[#111111] px-4 py-1.5 md:px-6 md:py-2 rounded-full font-medium border border-gray-200 transition duration-200 text-sm md:text-base shadow-sm">
+                        Get Started
+                    </button>
+                `;
+
+                // กู้คืนข้อความการ์ด Subscribe แบบมาตรฐาน
+                const subViewDefault = document.getElementById('subViewDefault');
+                if (subViewDefault) {
+                    subViewDefault.innerHTML = `
+                        <p class="text-[#111111] text-lg md:text-2xl font-medium leading-relaxed mb-6">
+                            Subscribe for a an exclusive experience and special events
+                        </p>
+                        <div class="flex justify-center lg:justify-end">
+                            <button onclick="toggleSubscribeForm(true)" class="bg-[#FCEEE3] hover:bg-white active:scale-95 text-[#111111] px-6 py-2.5 rounded-full font-semibold transition duration-200 text-base shadow-md">
+                                Continue
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // แสดง / ซ่อน รหัสผ่าน
+        function togglePasswordVisibility(inputId, iconId) {
+            const passInput = document.getElementById(inputId);
+            const passIcon = document.getElementById(iconId);
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                passIcon.className = 'fa-regular fa-eye-slash';
+            } else {
+                passInput.type = 'password';
+                passIcon.className = 'fa-regular fa-eye';
+            }
+        }
+
+        // --- 3. Toast Notification Helper ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-2xl shadow-xl border text-sm font-semibold pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0 flex items-center gap-3 w-full bg-white text-gray-800 border-gray-100`;
+            
+            let icon = '<i class="fa-solid fa-circle-check text-green-500 text-lg"></i>';
+            if (type === 'error') {
+                icon = '<i class="fa-solid fa-circle-exclamation text-red-500 text-lg"></i>';
+            } else if (type === 'info') {
+                icon = '<i class="fa-solid fa-circle-info text-[#F26A25] text-lg"></i>';
+            }
+
+            toast.innerHTML = `
+                ${icon}
+                <span class="flex-grow">${message}</span>
+                <button onclick="this.parentElement.remove()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            `;
+
+            container.appendChild(toast);
+
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            // Auto-dismiss after 4 seconds
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4000);
+        }
+
+        // --- 4. Capybara Talking Easter Egg ---
+        const capybaraQuotes = [
+            "หน่ำใจเลยพี่ชาย! 🍊",
+            "วันนี้เล่นบาสกันป่าว? 🏀",
+            "UdchabeA ยินดีต้อนรับนะครับ!",
+            "ชู้ตลูกบาส 3 แต้มแบบพริ้ว ๆ ✨",
+            "หิวส้มจัง... ส่งส้มมาหน่อยสิครับ 🍊"
+        ];
+        let bubbleTimeout;
+
+        function triggerCapybaraTalk() {
+            const bubble = document.getElementById('capybaraBubble');
+            
+            // Randomly choose a quote
+            const randomIndex = Math.floor(Math.random() * capybaraQuotes.length);
+            bubble.textContent = capybaraQuotes[randomIndex];
+            
+            // Show bubble
+            bubble.classList.remove('hidden');
+            
+            // Sound feedback (using web audio API synthesised squeak / pop)
+            playMascotChirp();
+
+            // Clear previous timeout
+            clearTimeout(bubbleTimeout);
+            
+            // Hide after 3.5 seconds
+            bubbleTimeout = setTimeout(() => {
+                bubble.classList.add('hidden');
+            }, 3500);
+        }
+
+        // Fun sound generator using browser audio context
+        function playMascotChirp() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(800, audioCtx.currentTime); // start high
+                oscillator.frequency.exponentialRampToValueAtTime(1400, audioCtx.currentTime + 0.15); // slide up
+                
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.15);
+            } catch (e) {
+                // Ignore audio restriction errors on certain browsers
+            }
+        }
+
+        // --- 5. Join Us Subscription Flow ---
+        function toggleSubscribeForm(show) {
+            const defView = document.getElementById('subViewDefault');
+            const formView = document.getElementById('subViewForm');
+            const successView = document.getElementById('subViewSuccess');
+
+            if (show) {
+                defView.classList.add('hidden');
+                formView.classList.remove('hidden');
+                successView.classList.add('hidden');
+            } else {
+                defView.classList.remove('hidden');
+                formView.classList.add('hidden');
+                successView.classList.add('hidden');
+            }
+        }
+
+        function handleSubscribeSubmit(event) {
+            event.preventDefault();
+            const email = document.getElementById('subEmail').value;
+            
+            if (email) {
+                // Show success view
+                document.getElementById('subViewForm').classList.add('hidden');
+                document.getElementById('subViewSuccess').classList.remove('hidden');
+                showToast(`ส่งข้อมูลลิงก์ผู้ติดตามไปที่ ${email} เรียบร้อยแล้ว!`, 'success');
+            }
+        }
+
+        function resetSubscribeForm() {
+            document.getElementById('subEmail').value = '';
+            toggleSubscribeForm(false);
+        }
+
+        // --- 6. Modals Actions (Open / Close) ---
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const card = modal.querySelector(':scope > div');
+            modal.classList.remove('pointer-events-none', 'opacity-0');
+            card.classList.remove('scale-95');
+            card.classList.add('scale-100');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const card = modal.querySelector(':scope > div');
+            modal.classList.add('pointer-events-none', 'opacity-0');
+            card.classList.add('scale-95');
+            card.classList.remove('scale-100');
+        }
+
+        // Close modal when click outside content card
+        window.addEventListener('click', function(event) {
+            const modals = ['loginModal', 'registerModal', 'newsModal'];
+            modals.forEach(id => {
+                const modal = document.getElementById(id);
+                if (event.target === modal) {
+                    closeModal(id);
+                }
+            });
+        });
+
+        // --- 7. News System (data-driven articles + view router) ---
+        const FALLBACK_IMG = 'https://images.unsplash.com/photo-1505666287802-931dc83948e9?q=80&w=1000&auto=format&fit=crop';
+
+        // ข่าวจริงจาก NBA.com (มิถุนายน 2026) — ดูแหล่งอ้างอิงที่หมายเหตุท้ายไฟล์
+        // SEED_ARTICLES = ชุดข่าวเริ่มต้น จะถูกคัดลอกไปเก็บใน localStorage ครั้งแรก แล้วให้แอดมินแก้ไขได้
+        const SEED_ARTICLES = [
+            {
+                id: 'knicks-title', category: 'NBA Finals', date: '18 มิถุนายน 2026', likes: 3204, liked: false,
+                image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=900&auto=format&fit=crop',
+                title: 'นิวยอร์ก นิกส์ คว้าแชมป์ NBA 2026 ทุบสเปอร์สในเกม 5 คว้าแชมป์แรกในรอบ 53 ปี',
+                excerpt: 'นิกส์เอาชนะ ซาน อันโตนิโอ สเปอร์ส 94-90 ในเกมที่ 5 ปิดซีรีส์ 4-1 คว้าแชมป์ครั้งแรกนับตั้งแต่ปี 1973',
+                body: [
+                    'นิวยอร์ก นิกส์ สร้างประวัติศาสตร์ด้วยการเอาชนะ ซาน อันโตนิโอ สเปอร์ส ไปด้วยสกอร์ <strong>94-90</strong> ในเกมที่ 5 ของศึกชิงแชมป์ NBA Finals 2026 ปิดซีรีส์ด้วยสถิติ 4-1 และคว้าแชมป์ NBA สมัยแรกนับตั้งแต่ปี 1973 หรือในรอบ 53 ปี',
+                    'ความสำเร็จครั้งนี้ปลุกกระแสแฟนบาสทั่วมหานครนิวยอร์กให้กลับมาคึกคักอีกครั้ง หลังต้องรอคอยแชมป์มายาวนานหลายทศวรรษ ถือเป็นบทสรุปของฤดูกาลที่น่าจดจำที่สุดครั้งหนึ่งในประวัติศาสตร์สโมสร'
+                ],
+                comments: [
+                    { user: '@KnicksNation', text: 'รอมา 53 ปี! ในที่สุดก็ได้แชมป์ ร้องไห้เลยครับ 🧡💙' },
+                    { user: '@MSGForever', text: 'เกมรับเกมนี้สุดยอดมาก ปิดเกมได้สวยงาม' }
+                ]
+            },
+            {
+                id: 'brunson-g5', category: 'NBA Finals', date: '18 มิถุนายน 2026', likes: 2890, liked: false,
+                image: 'https://images.unsplash.com/photo-1519766304817-4f37bda74a27?q=80&w=900&auto=format&fit=crop',
+                title: 'เจเลน บรันสัน ระเบิด 45 แต้ม พา นิกส์ ปิดเกมคว้าแชมป์',
+                excerpt: 'การ์ดตัวเก่งของนิกส์ทำคะแนนสูงสุด 45 แต้มในเกมตัดสิน นำทีมเอาชนะสเปอร์ส',
+                body: [
+                    '<strong>เจเลน บรันสัน</strong> ผู้นำทัพของนิวยอร์ก นิกส์ โชว์ฟอร์มสุดร้อนแรงในเกมที่ 5 ด้วยการทำคะแนนสูงสุดถึง 45 แต้ม พาทีมเอาชนะ สเปอร์ส 94-90 และปิดซีรีส์คว้าแชมป์ไปครอง',
+                    'ผลงานในเกมตัดสินครั้งนี้ตอกย้ำสถานะซูเปอร์สตาร์ของบรันสัน ที่แบกทีมมาตลอดทั้งซีรีส์ และกลายเป็นวีรบุรุษคนสำคัญที่พานิกส์กลับสู่บัลลังก์แชมป์อีกครั้ง'
+                ],
+                comments: [
+                    { user: '@BrunsonMVP', text: '45 แต้มในเกมปิดซีรีส์! ตัวจริงเรื่องของจริง 🔥' }
+                ]
+            },
+            {
+                id: 'knicks-parade', category: 'NBA Finals', date: '19 มิถุนายน 2026', likes: 2110, liked: false,
+                image: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?q=80&w=900&auto=format&fit=crop',
+                title: 'มหานครนิวยอร์กจัดพาเหรดฉลองแชมป์ NBA ให้ทัพ นิกส์ อย่างยิ่งใหญ่',
+                excerpt: 'แฟนบาสเรือนแสนแห่ร่วมขบวนพาเหรดฉลองแชมป์กลางกรุงนิวยอร์ก',
+                body: [
+                    'หลังคว้าแชมป์ NBA 2026 ได้สำเร็จ นครนิวยอร์กได้จัดขบวนพาเหรดเฉลิมฉลองให้กับทีม นิวยอร์ก นิกส์ อย่างยิ่งใหญ่ ท่ามกลางแฟนบาสที่ออกมาร่วมแสดงความยินดีอย่างเนืองแน่นเต็มสองข้างทาง',
+                    'บรรยากาศเต็มไปด้วยความปลื้มปีติ ทั้งผู้เล่นและทีมงานต่างชูถ้วยแชมป์ให้แฟน ๆ ได้ชื่นชม ปิดท้ายฤดูกาลประวัติศาสตร์อย่างสมบูรณ์แบบ'
+                ],
+                comments: [
+                    { user: '@NYCsports', text: 'ไปร่วมพาเหรดมาด้วย คนเยอะมากกก สุดยอดบรรยากาศ!' }
+                ]
+            },
+            {
+                id: 'dybantsa-1', category: 'NBA Draft', date: '24 มิถุนายน 2026', likes: 1760, liked: false,
+                image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?q=80&w=900&auto=format&fit=crop',
+                title: 'วอชิงตัน วิซาร์ดส เลือก AJ Dybantsa เป็นตัวเลือกอันดับ 1 ดราฟต์ NBA 2026',
+                excerpt: 'วิซาร์ดส ใช้สิทธิ์อันดับ 1 เลือก เอเจ ไดบันต์ซา ดาวรุ่งพรสวรรค์สูงเข้าสู่ทีม',
+                body: [
+                    'ในศึกดราฟต์ NBA 2026 ทีม <strong>วอชิงตัน วิซาร์ดส</strong> ตัดสินใจใช้สิทธิ์เลือกอันดับ 1 คว้าตัว <strong>AJ Dybantsa</strong> ดาวรุ่งพรสวรรค์สูงที่ถูกจับตามองมากที่สุดคนหนึ่งของรุ่น เข้าสู่ทีมเพื่อปูทางสู่อนาคต',
+                    'การได้ตัวผู้เล่นเบอร์ 1 ของดราฟต์ถือเป็นจุดเริ่มต้นสำคัญของโปรเจกต์รีบิลด์ทีม ที่แฟน ๆ วิซาร์ดส ต่างคาดหวังว่าจะพาสโมสรกลับมาแข่งขันในระดับสูงได้อีกครั้ง'
+                ],
+                comments: [
+                    { user: '@WizFan', text: 'ยินดีต้อนรับสู่ DC! อนาคตทีมสดใสแน่นอน' }
+                ]
+            },
+            {
+                id: 'draft-top3', category: 'NBA Draft', date: '24 มิถุนายน 2026', likes: 1340, liked: false,
+                image: 'https://images.unsplash.com/photo-1608245449230-4ac19066d2d0?q=80&w=900&auto=format&fit=crop',
+                title: 'สรุปท็อป 3 ดราฟต์ NBA 2026: Peterson ไป Jazz, Boozer ซบ Grizzlies',
+                excerpt: 'หลัง Dybantsa ไปอันดับ 1 ยูทาห์เลือก Darryn Peterson อันดับ 2 และเมมฟิสคว้า Cameron Boozer อันดับ 3',
+                body: [
+                    'ต่อจากอันดับ 1 ที่เป็นของ AJ Dybantsa ทีม <strong>ยูทาห์ แจ๊ซ</strong> ใช้สิทธิ์อันดับ 2 เลือกการ์ด <strong>Darryn Peterson</strong> จากแคนซัส ขณะที่ <strong>เมมฟิส กริซลีส์</strong> คว้าตัวฟอร์เวิร์ด <strong>Cameron Boozer</strong> จากดุ๊กไปครองในอันดับ 3',
+                    'อีกหนึ่งไฮไลต์ของดราฟต์ปีนี้คือทีมแชมป์ NCAA อย่าง มิชิแกน วูล์ฟเวอรีนส์ ที่มีผู้เล่นถูกเลือกในรอบล็อตเตอรีถึง 3 คน สะท้อนถึงความแข็งแกร่งของผู้เล่นรุ่นนี้'
+                ],
+                comments: [
+                    { user: '@DraftHead', text: 'รุ่นนี้ผู้เล่นดีหลายคนเลย น่าติดตามมาก' }
+                ]
+            },
+            {
+                id: 'draft-trades', category: 'NBA Draft', date: '25 มิถุนายน 2026', likes: 980, liked: false,
+                image: 'https://images.unsplash.com/photo-1505666287802-931dc83948e9?q=80&w=900&auto=format&fit=crop',
+                title: 'คึกคักตลาดเทรด! หลายทีมแลกสิทธิ์ดราฟต์รอบสองในศึกดราฟต์ NBA 2026',
+                excerpt: 'Magic, Wizards, Bucks และกลุ่ม Hawks, Clippers, Rockets เดินเกมแลกเปลี่ยนสิทธิ์เลือกรอบสอง',
+                body: [
+                    'ดราฟต์ NBA 2026 รอบสองเต็มไปด้วยความเคลื่อนไหวในตลาดเทรด โดยมีดีลแลกเปลี่ยนสิทธิ์เลือกระหว่าง <strong>Magic, Wizards และ Bucks</strong> รวมถึงกลุ่ม <strong>Hawks, Clippers และ Rockets</strong> ที่จับมือกันสับเปลี่ยนสิทธิ์',
+                    'ในบรรดาผู้เล่นที่ถูกเทรด มีรายงานว่า Felix Okpara (จากเทนเนสซี) ย้ายไปวอชิงตัน, Henri Veesaar (จาก UNC) ไปแอตแลนตา และ Bruce Thornton เจ้าของสถิติทำแต้มสูงสุดตลอดกาลของโอไฮโอ สเตต ถูกส่งไปฮูสตัน'
+                ],
+                comments: [
+                    { user: '@TradeMachine', text: 'ดราฟต์ไนต์สนุกทุกปี เทรดกันรัวเลย 📈' }
+                ]
+            }
+        ];
+        const FEATURED_ID = 'knicks-title';   // ข่าวเด่นที่โชว์บนการ์ดหน้าหลัก (fallback ไปที่ ARTICLES[0] ถ้าถูกลบ)
+
+        // --- Article store (เก็บใน localStorage เพื่อให้แอดมินจัดการข่าวได้แบบ CRUD) ---
+        const ARTICLES_KEY = 'udchaba_articles';
+        function loadArticles() {
+            try {
+                const raw = localStorage.getItem(ARTICLES_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) { /* ข้อมูลเสีย → seed ใหม่ */ }
+            localStorage.setItem(ARTICLES_KEY, JSON.stringify(SEED_ARTICLES));
+            return JSON.parse(JSON.stringify(SEED_ARTICLES)); // deep copy กัน mutate โดน seed
+        }
+        function saveArticles() { localStorage.setItem(ARTICLES_KEY, JSON.stringify(ARTICLES)); }
+        // โหลดแบบ sync ตั้งแต่ตอน parse script (ก่อน window.onload) เพราะ renderNewsView ต้องใช้ทันที
+        let ARTICLES = loadArticles();
+
+        let currentArticleId = null;
+        let activeCategory = 'ทั้งหมด';
+
+        // ข่าวเด่นสำหรับการ์ดหน้าหลัก — ใช้ FEATURED_ID ถ้ายังอยู่ ไม่งั้น fallback เป็นข่าวแรก
+        function getFeaturedArticle() { return getArticle(FEATURED_ID) || ARTICLES[0] || null; }
+
+        function getArticle(id) { return ARTICLES.find(a => a.id === id); }
+
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function getCategories() { return ['ทั้งหมด', ...new Set(ARTICLES.map(a => a.category))]; }
+
+        // --- Rendering: news view (hero, filters, grid) ---
+        function articleCardHTML(a) {
+            return `
+            <article onclick="openArticle('${a.id}')" class="bg-[#F9B284]/90 rounded-3xl overflow-hidden shadow-lg border border-white/30 cursor-pointer transform hover:-translate-y-1 hover:shadow-2xl transition duration-300 flex flex-col">
+                <div class="relative h-44 overflow-hidden bg-gray-900">
+                    <img src="${a.image}" alt="${escapeHtml(a.title)}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" onerror="this.src='${FALLBACK_IMG}'">
+                    <span class="absolute top-3 left-3 bg-white/90 text-[#F26A25] text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-full">${escapeHtml(a.category)}</span>
+                </div>
+                <div class="p-5 flex flex-col flex-grow">
+                    <p class="text-xs text-[#111111]/60 mb-1">${escapeHtml(a.date)}</p>
+                    <h3 class="text-[#111111] font-bold text-base leading-snug mb-2 line-clamp-2">${escapeHtml(a.title)}</h3>
+                    <p class="text-[#111111]/75 text-sm leading-relaxed mb-4 flex-grow line-clamp-3">${escapeHtml(a.excerpt)}</p>
+                    <div class="flex items-center justify-between text-[#111111]/70 text-sm border-t border-black/10 pt-3">
+                        <span class="flex items-center gap-1.5"><i class="fa-regular fa-heart"></i> <span id="count-${a.id}">${a.likes.toLocaleString()}</span></span>
+                        <span class="flex items-center gap-1.5"><i class="fa-regular fa-comment"></i> <span id="ccount-${a.id}">${a.comments.length}</span></span>
+                        <span class="flex items-center gap-1.5 text-[#F26A25] font-semibold">อ่านต่อ <i class="fa-solid fa-arrow-right text-xs"></i></span>
+                    </div>
+                </div>
+            </article>`;
+        }
+
+        function heroCardHTML(a) {
+            return `
+            <div onclick="openArticle('${a.id}')" class="group relative rounded-[2rem] overflow-hidden shadow-2xl cursor-pointer h-72 md:h-96">
+                <img src="${a.image}" alt="${escapeHtml(a.title)}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" onerror="this.src='${FALLBACK_IMG}'">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
+                <div class="absolute bottom-0 left-0 right-0 p-6 md:p-8 text-white">
+                    <span class="inline-block bg-[#F26A25] text-white text-xs font-bold uppercase tracking-wide px-3 py-1 rounded-full mb-3">⭐ ข่าวเด่น · ${escapeHtml(a.category)}</span>
+                    <h3 class="text-xl md:text-3xl font-extrabold leading-tight mb-2 max-w-3xl">${escapeHtml(a.title)}</h3>
+                    <p class="text-white/80 text-sm md:text-base max-w-2xl line-clamp-2">${escapeHtml(a.excerpt)}</p>
+                    <span class="inline-flex items-center gap-2 mt-4 font-semibold text-[#FCD3B6]">อ่านบทความเต็ม <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>`;
+        }
+
+        function renderFilters() {
+            document.getElementById('newsFilters').innerHTML = getCategories().map(cat => {
+                const active = cat === activeCategory;
+                const cls = active ? 'bg-[#F26A25] text-white' : 'bg-white/70 text-[#111111] hover:bg-white';
+                return `<button onclick="renderNews('${cat}')" class="px-4 py-1.5 rounded-full font-semibold text-sm shadow-sm transition ${cls}">${cat}</button>`;
+            }).join('');
+        }
+
+        function renderNews(category) {
+            if (category) activeCategory = category;
+            const grid = document.getElementById('newsGrid');
+            const list = activeCategory === 'ทั้งหมด' ? ARTICLES : ARTICLES.filter(a => a.category === activeCategory);
+            grid.innerHTML = list.length
+                ? list.map(articleCardHTML).join('')
+                : '<p class="col-span-full text-center text-[#111111]/60 py-10">ยังไม่มีข่าวในหมวดนี้</p>';
+            renderFilters();
+        }
+
+        function renderNewsView() {
+            const hero = document.getElementById('newsHero');
+            hero.innerHTML = ARTICLES[0]
+                ? heroCardHTML(ARTICLES[0])
+                : '<p class="text-center text-[#111111]/60 py-10">ยังไม่มีข่าวในระบบ</p>';
+            renderNews(activeCategory);
+        }
+
+        // --- Rendering: single article modal ---
+        function renderComments(a) {
+            const box = document.getElementById('articleComments');
+            if (!a.comments.length) {
+                box.innerHTML = '<p class="text-sm text-gray-400">ยังไม่มีความคิดเห็น มาเป็นคนแรกกันเลย!</p>';
+                return;
+            }
+            box.innerHTML = a.comments.map(c => `
+                <div class="bg-gray-50 p-4 rounded-xl">
+                    <p class="text-xs font-bold text-gray-500 mb-1">${escapeHtml(c.user)}</p>
+                    <p class="text-sm text-gray-700">${escapeHtml(c.text)}</p>
+                </div>`).join('');
+        }
+
+        function setLikeUI(iconEl, countEl, a) {
+            if (!iconEl || !countEl) return;
+            iconEl.className = a.liked
+                ? 'fa-solid fa-heart text-red-500 text-xl scale-110 transition-transform duration-150'
+                : 'fa-regular fa-heart text-xl transition-transform duration-150';
+            countEl.textContent = a.likes.toLocaleString();
+        }
+
+        function openArticle(id) {
+            const a = getArticle(id);
+            if (!a) return;
+            currentArticleId = id;
+            document.getElementById('articleImage').src = a.image;
+            document.getElementById('articleCategory').textContent = a.category;
+            document.getElementById('articleTitle').textContent = a.title;
+            document.getElementById('articleDate').textContent = 'อัปเดตเมื่อ: ' + a.date;
+            document.getElementById('articleBody').innerHTML = a.body.map(p => `<p>${p}</p>`).join('');
+            renderComments(a);
+            setLikeUI(document.getElementById('articleLikeIcon'), document.getElementById('articleLikeCount'), a);
+            openModal('newsModal');
+        }
+
+        // เก็บฟังก์ชันเดิมไว้เพื่อความเข้ากันได้ (เปิดข่าวเด่น)
+        function openNewsModal() {
+            const a = getFeaturedArticle();
+            if (a) openArticle(a.id); else showToast('ยังไม่มีข่าวในระบบ', 'info');
+        }
+
+        // ไลก์จากการ์ดข่าวเด่นบนหน้าหลัก (operate on featured article)
+        function toggleLike() {
+            const a = getFeaturedArticle();
+            if (!a) return;
+            a.liked = !a.liked;
+            a.likes += a.liked ? 1 : -1;
+            setLikeUI(document.getElementById('likeIcon'), document.getElementById('likeCount'), a);
+            const gridCount = document.getElementById('count-' + a.id);
+            if (gridCount) gridCount.textContent = a.likes.toLocaleString();
+            if (a.liked) showToast('คุณถูกใจบทความนี้แล้ว 💖', 'success');
+        }
+
+        // ไลก์จากภายใน modal บทความ (operate on current article + sync other views)
+        function toggleArticleLike() {
+            const a = getArticle(currentArticleId);
+            if (!a) return;
+            a.liked = !a.liked;
+            a.likes += a.liked ? 1 : -1;
+            setLikeUI(document.getElementById('articleLikeIcon'), document.getElementById('articleLikeCount'), a);
+            const gridCount = document.getElementById('count-' + a.id);
+            if (gridCount) gridCount.textContent = a.likes.toLocaleString();
+            if (a.id === FEATURED_ID) setLikeUI(document.getElementById('likeIcon'), document.getElementById('likeCount'), a);
+            if (a.liked) showToast('คุณถูกใจบทความนี้แล้ว 💖', 'success');
+        }
+
+        function copyNewsLink() {
+            const el = document.createElement('textarea');
+            el.value = window.location.href;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast('คัดลอกลิงก์ข่าวสารไปยังคลิปบอร์ดแล้ว! 🔗', 'success');
+        }
+
+        function handlePostComment(event) {
+            event.preventDefault();
+            const input = document.getElementById('commentText');
+            const text = input.value.trim();
+            if (text === '') return;
+            const a = getArticle(currentArticleId);
+            if (a) {
+                const session = getSession();
+                const name = session ? ('@' + session.firstName) : '@คุณผู้ชม';
+                a.comments.push({ user: name, text });
+                renderComments(a);
+                const cc = document.getElementById('ccount-' + a.id);
+                if (cc) cc.textContent = a.comments.length;
+            }
+            showToast('ส่งความคิดเห็นสำเร็จ!', 'success');
+            input.value = '';
+        }
+
+        // --- 7.5 Admin Back-Office (จัดการข่าว + สมาชิก, แอดมินเท่านั้น) ---
+        // escape ค่าเพื่อใช้เป็น string ภายใน onclick (กันเครื่องหมาย ' / \ ทำให้พัง)
+        function jsStr(s) { return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+
+        // สร้าง id ข่าวใหม่จากหัวข้อ (รองรับอักษรไทย) และกันซ้ำ
+        function makeArticleId(title) {
+            let base = String(title).toLowerCase().trim()
+                .replace(/[^\w฀-๿]+/g, '-')
+                .replace(/^-+|-+$/g, '').slice(0, 40);
+            if (!base) base = 'article';
+            let id = base, i = 2;
+            while (getArticle(id)) { id = base + '-' + i; i++; }
+            return id;
+        }
+
+        let activeAdminTab = 'articles';
+        function switchAdminTab(tab) {
+            activeAdminTab = tab === 'members' ? 'members' : 'articles';
+            document.getElementById('adminPanelArticles').classList.toggle('hidden', activeAdminTab !== 'articles');
+            document.getElementById('adminPanelMembers').classList.toggle('hidden', activeAdminTab !== 'members');
+            const tA = document.getElementById('adminTabArticles');
+            const tM = document.getElementById('adminTabMembers');
+            [tA, tM].forEach(b => { b.classList.remove('bg-[#F26A25]', 'text-white', 'shadow'); b.classList.add('text-[#111111]'); });
+            const active = activeAdminTab === 'members' ? tM : tA;
+            active.classList.remove('text-[#111111]');
+            active.classList.add('bg-[#F26A25]', 'text-white', 'shadow');
+        }
+
+        function refreshCategoryDatalist() {
+            const dl = document.getElementById('artCategoryList');
+            if (!dl) return;
+            const cats = [...new Set(ARTICLES.map(a => a.category))];
+            dl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+        }
+
+        function renderAdmin() {
+            const s = getSession();
+            const who = document.getElementById('adminWho');
+            if (who) who.textContent = s ? (s.firstName + ' · ' + s.email) : '';
+            refreshCategoryDatalist();
+            renderAdminArticles();
+            renderAdminMembers();
+            switchAdminTab(activeAdminTab);
+        }
+
+        function renderAdminArticles() {
+            const tbody = document.getElementById('adminArticlesTable');
+            const countEl = document.getElementById('adminArticleCount');
+            if (countEl) countEl.textContent = ARTICLES.length;
+            if (!tbody) return;
+            if (!ARTICLES.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-gray-400">ยังไม่มีข่าว กด "เพิ่มข่าวใหม่" เพื่อเริ่มต้น</td></tr>';
+                return;
+            }
+            tbody.innerHTML = ARTICLES.map(a => `
+                <tr class="hover:bg-orange-50/40">
+                    <td class="px-4 py-3"><img src="${escapeHtml(a.image || FALLBACK_IMG)}" onerror="this.src='${FALLBACK_IMG}'" class="w-14 h-10 object-cover rounded-lg" alt=""></td>
+                    <td class="px-4 py-3 font-semibold text-[#111111] max-w-xs"><div class="line-clamp-2">${escapeHtml(a.title)}</div></td>
+                    <td class="px-4 py-3 hidden md:table-cell"><span class="bg-[#FCEEE3] text-[#F26A25] px-2 py-1 rounded-full text-xs font-semibold whitespace-nowrap">${escapeHtml(a.category)}</span></td>
+                    <td class="px-4 py-3 hidden lg:table-cell text-gray-500 whitespace-nowrap">${escapeHtml(a.date || '—')}</td>
+                    <td class="px-4 py-3 hidden sm:table-cell text-right text-gray-600">${(a.likes || 0).toLocaleString()}</td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                        <button onclick="openArticleEditor('${jsStr(a.id)}')" class="text-blue-600 hover:bg-blue-50 px-2 py-1 rounded-lg" title="แก้ไข"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteArticle('${jsStr(a.id)}')" class="text-red-500 hover:bg-red-50 px-2 py-1 rounded-lg" title="ลบ"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        function renderAdminMembers() {
+            const tbody = document.getElementById('adminMembersTable');
+            const countEl = document.getElementById('adminMemberCount');
+            const users = JSON.parse(localStorage.getItem('udchaba_users') || '[]');
+            const meEmail = (getSession() || {}).email;
+            if (countEl) countEl.textContent = users.length;
+            if (!tbody) return;
+            if (!users.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-gray-400">ยังไม่มีสมาชิก</td></tr>';
+                return;
+            }
+            tbody.innerHTML = users.map(u => {
+                const locked = getLockout(u.email).lockedUntil > Date.now();
+                const isAdminRow = u.role === 'admin';
+                const isSelf = u.email === meEmail;
+                const roleBadge = isAdminRow
+                    ? '<span class="bg-[#F26A25] text-white px-2 py-1 rounded-full text-xs font-bold">แอดมิน</span>'
+                    : '<span class="bg-gray-100 text-gray-600 px-2 py-1 rounded-full text-xs font-semibold">สมาชิก</span>';
+                const status = locked
+                    ? '<span class="text-red-500 text-xs font-semibold"><i class="fa-solid fa-lock"></i> ถูกล็อก</span>'
+                    : '<span class="text-green-600 text-xs font-semibold"><i class="fa-solid fa-circle-check"></i> ปกติ</span>';
+                const unlockBtn = locked
+                    ? `<button onclick="unlockMember('${jsStr(u.email)}')" class="text-amber-600 hover:bg-amber-50 px-2 py-1 rounded-lg" title="ปลดล็อก"><i class="fa-solid fa-lock-open"></i></button>`
+                    : '';
+                const canDelete = !isAdminRow && !isSelf;
+                const delBtn = canDelete
+                    ? `<button onclick="deleteMember('${jsStr(u.email)}')" class="text-red-500 hover:bg-red-50 px-2 py-1 rounded-lg" title="ลบสมาชิก"><i class="fa-solid fa-user-xmark"></i></button>`
+                    : `<button disabled class="text-gray-300 px-2 py-1 rounded-lg cursor-not-allowed" title="ลบบัญชีนี้ไม่ได้"><i class="fa-solid fa-user-xmark"></i></button>`;
+                return `
+                    <tr class="hover:bg-orange-50/40">
+                        <td class="px-4 py-3 font-semibold text-[#111111]">${escapeHtml((u.firstName || '') + ' ' + (u.lastName || ''))}</td>
+                        <td class="px-4 py-3 text-gray-600">${escapeHtml(u.email)}</td>
+                        <td class="px-4 py-3">${roleBadge}</td>
+                        <td class="px-4 py-3 hidden sm:table-cell">${status}</td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">${unlockBtn}${delBtn}</td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function openArticleEditor(id) {
+            if (!isAdmin()) { showToast('ต้องเข้าสู่ระบบด้วยบัญชีแอดมินก่อน', 'error'); return; }
+            refreshCategoryDatalist();
+            const a = id ? getArticle(id) : null;
+            document.getElementById('artEditId').value = a ? a.id : '';
+            document.getElementById('artTitle').value = a ? a.title : '';
+            document.getElementById('artCategory').value = a ? a.category : '';
+            document.getElementById('artDate').value = a ? (a.date || '') : '';
+            document.getElementById('artExcerpt').value = a ? (a.excerpt || '') : '';
+            document.getElementById('artBody').value = a && Array.isArray(a.body) ? a.body.join('\n') : '';
+            document.getElementById('artImage').value = a && a.image ? a.image : '';
+            document.getElementById('artLikes').value = a ? (a.likes || 0) : 0;
+            document.getElementById('adminArticleModalTitle').innerHTML = a
+                ? '<i class="fa-solid fa-pen-to-square text-[#F26A25]"></i> แก้ไขข่าว'
+                : '<i class="fa-solid fa-pen-to-square text-[#F26A25]"></i> เพิ่มข่าวใหม่';
+            openModal('adminArticleModal');
+        }
+
+        function handleArticleSave(event) {
+            event.preventDefault();
+            if (!isAdmin()) { showToast('ต้องเป็นแอดมินเท่านั้น', 'error'); return; }
+            const editId = document.getElementById('artEditId').value;
+            const title = document.getElementById('artTitle').value.trim();
+            const category = document.getElementById('artCategory').value.trim();
+            const date = document.getElementById('artDate').value.trim() || '—';
+            const excerpt = document.getElementById('artExcerpt').value.trim();
+            const bodyRaw = document.getElementById('artBody').value;
+            const image = document.getElementById('artImage').value.trim() || FALLBACK_IMG;
+            let likes = parseInt(document.getElementById('artLikes').value, 10);
+            if (isNaN(likes) || likes < 0) likes = 0;
+
+            if (!title || !category) { showToast('กรุณากรอกหัวข้อและหมวดหมู่', 'error'); return; }
+            const body = bodyRaw.split('\n').map(s => s.trim()).filter(Boolean);
+            if (!body.length) body.push(excerpt || title);
+
+            if (editId) {
+                const a = getArticle(editId);
+                if (!a) { showToast('ไม่พบข่าวที่ต้องการแก้ไข', 'error'); return; }
+                Object.assign(a, { category, date, title, excerpt, body, image, likes });
+            } else {
+                ARTICLES.unshift({ id: makeArticleId(title), category, date, likes, liked: false, image, title, excerpt, body, comments: [] });
+            }
+            saveArticles();
+            closeModal('adminArticleModal');
+            renderAdmin();
+            renderNewsView();
+            showToast(editId ? 'อัปเดตข่าวเรียบร้อยแล้ว ✅' : 'เพิ่มข่าวใหม่เรียบร้อยแล้ว ✅', 'success');
+        }
+
+        function deleteArticle(id) {
+            if (!isAdmin()) return;
+            const a = getArticle(id);
+            if (!a) return;
+            if (!confirm('ต้องการลบข่าว "' + a.title + '" ใช่หรือไม่?')) return;
+            ARTICLES = ARTICLES.filter(x => x.id !== id);
+            saveArticles();
+            renderAdmin();
+            renderNewsView();
+            showToast('ลบข่าวเรียบร้อยแล้ว', 'info');
+        }
+
+        function deleteMember(email) {
+            if (!isAdmin()) return;
+            let users = JSON.parse(localStorage.getItem('udchaba_users') || '[]');
+            const u = users.find(x => x.email === email);
+            if (!u) return;
+            if (u.role === 'admin') { showToast('ไม่สามารถลบบัญชีแอดมินได้', 'error'); return; }
+            if (email === (getSession() || {}).email) { showToast('ไม่สามารถลบบัญชีที่กำลังใช้งานอยู่ได้', 'error'); return; }
+            if (!confirm('ต้องการลบสมาชิก ' + email + ' ใช่หรือไม่?')) return;
+            users = users.filter(x => x.email !== email);
+            localStorage.setItem('udchaba_users', JSON.stringify(users));
+            clearLockout(email);
+            renderAdminMembers();
+            showToast('ลบสมาชิกเรียบร้อยแล้ว', 'info');
+        }
+
+        function unlockMember(email) {
+            if (!isAdmin()) return;
+            clearLockout(email);
+            renderAdminMembers();
+            showToast('ปลดล็อกบัญชี ' + email + ' แล้ว', 'success');
+        }
+
+        // --- 8. View Router (home ⇄ news ⇄ admin) ---
+        function setNavActive(name) {
+            const home = document.getElementById('navHome');
+            const news = document.getElementById('navNews');
+            const admin = document.getElementById('navAdmin');
+            [home, news, admin].forEach(b => {
+                if (!b) return;
+                b.classList.remove('bg-[#F26A25]', 'text-white', 'shadow-sm');
+                b.classList.add('text-[#111111]', 'hover:bg-white/50');
+            });
+            const active = name === 'news' ? news : (name === 'admin' ? admin : home);
+            if (!active) return;
+            active.classList.remove('text-[#111111]', 'hover:bg-white/50');
+            active.classList.add('bg-[#F26A25]', 'text-white', 'shadow-sm');
+        }
+
+        function showView(name) {
+            // gate หน้าหลังบ้าน — ไม่ใช่แอดมินให้เด้งกลับหน้าหลัก
+            if (name === 'admin' && !isAdmin()) {
+                showToast('ต้องเข้าสู่ระบบด้วยบัญชีแอดมินก่อนเข้าหน้าหลังบ้าน', 'error');
+                name = 'home';
+            }
+            name = (name === 'news' || name === 'admin') ? name : 'home';
+            document.getElementById('view-home').classList.toggle('hidden', name !== 'home');
+            document.getElementById('view-news').classList.toggle('hidden', name !== 'news');
+            document.getElementById('view-admin').classList.toggle('hidden', name !== 'admin');
+            if (name === 'admin') renderAdmin();
+            setNavActive(name);
+            if (location.hash.replace('#', '') !== name) location.hash = name;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function routeFromHash() {
+            const h = location.hash.replace('#', '');
+            showView((h === 'news' || h === 'admin') ? h : 'home');
+        }
+
+        window.addEventListener('hashchange', routeFromHash);
+
+        // Initialize App on load
+        window.onload = function() {
+            renderNewsView();
+            // เริ่มระบบบัญชี (seed/migrate) ให้เสร็จก่อน แล้วค่อย route (กัน deep-link #admin ก่อนรู้สถานะ)
+            initDatabase()
+                .then(routeFromHash)
+                .catch(err => {
+                    console.error('Database init failed:', err);
+                    showToast('ไม่สามารถเริ่มต้นระบบบัญชีได้ (เบราว์เซอร์อาจไม่รองรับ Web Crypto)', 'error');
+                    routeFromHash();
+                });
+        };
+    </script>
+
+    <!--
+        แหล่งข่าวจริง (NBA.com, มิถุนายน 2026):
+        - Knicks คว้าแชมป์ 2026 ชนะ Spurs เกม 5 (94-90), Brunson 45 แต้ม, แชมป์แรกตั้งแต่ 1973:
+          https://www.nba.com/news/live-updates-2026-nba-finals-game-5-knicks-seek-first-title-since-1973
+        - พาเหรดฉลองแชมป์ของ Knicks: https://www.nba.com/news/starting-5-june-19-2026
+        - Wizards เลือก AJ Dybantsa อันดับ 1 ดราฟต์ 2026: https://www.nba.com/news/wizards-take-aj-dybantsa-no-1-2026-draft
+        - สรุปดราฟต์รอบแรก (Peterson #2, Boozer #3, Michigan 3 lottery picks): https://www.nba.com/news/starting-5-june-24-2026
+        - เทรดสิทธิ์รอบสอง: https://www.nba.com/news/magic-wizards-bucks-trade-2026-nba-draft
+          และ https://www.nba.com/news/hawks-clippers-trade-second-round-2026-nba-draft
+    -->
+</body>
+</html>
